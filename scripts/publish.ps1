@@ -110,8 +110,12 @@ $null = Invoke-GitHubApi PATCH "/repos/$Repo/git/refs/heads/main" @{ sha = $newC
 
 if (-not $SkipMeta) {
   Write-Host '[5/5] 更新 description 与 topics...'
-  $null = Invoke-GitHubApi PATCH "/repos/$Repo" @{ description = $Description }
-  $null = Invoke-GitHubApi PUT "/repos/$Repo/topics" @{ names = $Topics }
+  try {
+    $null = Invoke-GitHubApi PATCH "/repos/$Repo" @{ description = $Description }
+    $null = Invoke-GitHubApi PUT "/repos/$Repo/topics" @{ names = $Topics }
+  } catch {
+    Write-Warning "元信息更新被跳过（Token 可能缺少 Administration 权限）：$($_.Exception.Message)"
+  }
 }
 
 Write-Host ''
