@@ -1,4 +1,4 @@
-Write-Host "== git 状态 =="
+﻿Write-Host "== git 状态 =="
 git status --short
 Write-Host ""
 Write-Host "== 运行测试 =="

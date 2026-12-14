@@ -8,6 +8,7 @@
 
 - [x] 比赛项目框架（目录、文档、验收表、测试骨架）
 - [x] 3 个可运行的测试用例骨架
+- [x] GitHub 仓库、自动上传脚本与 CI
 - [ ] 解析器（`.eprj3` / 网表导入）
 - [ ] 图元—引脚—网络映射与图结构
 - [ ] 解释面板 + 图元联动
@@ -24,6 +25,26 @@ python tests/run_tests.py
 ```
 
 预期输出：3 个用例全部 `PASS`，拒答用例 `1/1`，退出码 0。
+
+## 仓库与自动上传
+
+- 仓库：<https://github.com/KNUCLEUS/jlc_eda_ai>
+- **首次配置（只需一次）**：保存 PAT 到 Windows 凭据管理器，之后不再要求登录：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\set-token.ps1
+```
+
+> PAT 权限：Fine-grained 选本仓库 + `Contents: Read and write`、`Workflows: Read and write`、`Metadata: Read`；或 Classic 勾 `repo`、`workflow`。
+
+- 一键上传（`git push` 被网络阻断时，走 GitHub API 上传整个目录）：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
+```
+
+> 凭据来自 Windows 凭据管理器（`git credential`）或环境变量 `GITHUB_TOKEN`（PAT），脚本不会在文件里保存 Token；上传同时会更新仓库 description（含比赛话题）与 topics。
+> 仓库已配置 GitHub Actions（`.github/workflows/ci.yml`），每次 push 自动运行 `python tests/run_tests.py`。
 
 ## 目录结构
 

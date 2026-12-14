@@ -1,4 +1,4 @@
-# 环境自检
+﻿# 环境自检
 Write-Host "== 环境检查 =="
 python --version
 git --version
