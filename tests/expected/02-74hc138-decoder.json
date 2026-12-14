@@ -1,0 +1,18 @@
+{
+  "reject": false,
+  "circuit": "74HC138 译码器驱动 LED",
+  "modules": [
+    {"name": "电源", "role": "5V 供电与地去耦"},
+    {"name": "译码", "role": "3-8 译码，低有效输出"},
+    {"name": "LED 指示", "role": "用 LED 显示译码输出状态"}
+  ],
+  "components": [
+    {"ref": "U1", "role": "3-8 译码器", "reason": "A/B/C 选择输入，Y0~Y7 低有效输出"},
+    {"ref": "R1", "role": "限流电阻", "reason": "限制 LED 电流，防止过流"},
+    {"ref": "R2", "role": "限流电阻", "reason": "限制 LED 电流，防止过流"},
+    {"ref": "R3", "role": "限流电阻", "reason": "限制 LED 电流，防止过流"},
+    {"ref": "D1", "role": "输出指示 LED", "reason": "Y0 输出为低时点亮"},
+    {"ref": "D2", "role": "输出指示 LED", "reason": "Y1 输出为低时点亮"},
+    {"ref": "D3", "role": "输出指示 LED", "reason": "Y2 输出为低时点亮"}
+  ]
+}

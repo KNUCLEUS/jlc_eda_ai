@@ -1,0 +1,4 @@
+* 残缺电路：缺少供电与反馈
+U1 IN+ IN- OUT OPAMP
+R1 OUT IN- 10k
+VIN IN+ GND 1

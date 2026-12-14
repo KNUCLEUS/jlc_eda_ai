@@ -1,0 +1,8 @@
+{
+  "id": "03-unmatched-reject",
+  "name": "残缺电路（必须拒答）",
+  "type": "reject",
+  "source": "examples/netlists/incomplete.net",
+  "modules": [],
+  "question": "这个电路是什么？"
+}

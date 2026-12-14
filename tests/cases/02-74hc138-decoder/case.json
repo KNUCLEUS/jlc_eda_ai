@@ -1,0 +1,8 @@
+{
+  "id": "02-74hc138-decoder",
+  "name": "74HC138 译码器驱动 LED",
+  "type": "digital",
+  "source": "examples/netlists/74hc138-decoder.net",
+  "modules": ["电源", "译码", "LED 指示"],
+  "question": "这个数字电路实现什么功能？限流电阻在哪里？"
+}

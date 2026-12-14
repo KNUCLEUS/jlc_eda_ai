@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+build/
+
+# 编辑器/系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 嘉立创EDA 临时/备份
+*.eprj3.bak
+*.autosave
+history/
+backup/
+
+# 演示大文件
+demo/video/*.mp4
+demo/video/*.mov

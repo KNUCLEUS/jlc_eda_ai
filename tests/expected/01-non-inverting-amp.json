@@ -1,0 +1,15 @@
+{
+  "reject": false,
+  "circuit": "同相放大器",
+  "modules": [
+    {"name": "电源", "role": "为运放提供 +5V 与 GND"},
+    {"name": "运放放大", "role": "同相放大输入信号，增益由 R1/R2 决定"}
+  ],
+  "components": [
+    {"ref": "U1", "role": "运算放大器", "reason": "同相端接输入，反相端接反馈网络，输出驱动负载"},
+    {"ref": "R1", "role": "反馈电阻", "reason": "连接输出与反相输入端，与 R2 决定闭环增益 1+R1/R2"},
+    {"ref": "R2", "role": "接地电阻", "reason": "反相端到地，与 R1 组成反馈分压"},
+    {"ref": "VCC", "role": "电源正", "reason": "运放正电源引脚"},
+    {"ref": "GND", "role": "电源地", "reason": "运放负电源/参考地"}
+  ]
+}
