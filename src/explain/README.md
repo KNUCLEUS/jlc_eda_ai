@@ -5,7 +5,7 @@
 ## 待实现
 
 - [ ] 解释 schema（角色/依据/信号流向/置信度）；
-- [ ] RAG 检索 `data/datasheets` 与 `data/topologies`；
+- [ ] RAG 检索 `data/datasheets`；
 - [ ] 拒答规则与阈值；
 - [ ] 批量跑测接口（供 `tests/run_tests.py` 调用）。
 

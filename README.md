@@ -54,7 +54,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 ├─ LICENSE                   # MIT
 ├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明
 ├─ src/                      # 源码：parser / graph / explain / web / api
-├─ data/                     # RAG 知识库：datasheets / topologies
+├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/analog、digital）
 ├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
 ├─ examples/                 # 示例网表
 ├─ demo/                     # 演示视频、截图
