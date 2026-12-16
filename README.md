@@ -51,10 +51,10 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 ```
 嘉立创/
 ├─ README.md                 # 本文件（中文说明，含比赛话题）
-├─ LICENSE                   # MIT
+├─ LICENSE                   # LGPL-2.1
 ├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明
 ├─ src/                      # 源码：parser / graph / explain / web / api
-├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/analog、digital）
+├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
 ├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
 ├─ examples/                 # 示例网表
 ├─ demo/                     # 演示视频、截图
@@ -87,4 +87,4 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)。
+LGPL-2.1，见 [LICENSE](LICENSE)。
