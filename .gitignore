@@ -25,3 +25,5 @@ backup/
 # 演示大文件
 demo/video/*.mp4
 demo/video/*.mov
+# 本地归档（不参与主知识库与仓库提交）
+data/_archive/

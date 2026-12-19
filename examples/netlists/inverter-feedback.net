@@ -1,0 +1,5 @@
+* 非门反馈偏置测试样例（门电路符号 + 无源件）
+R1 IN FB 10k
+R2 FB OUT 100k
+U1 FB OUT NOT
+VIN IN GND 1

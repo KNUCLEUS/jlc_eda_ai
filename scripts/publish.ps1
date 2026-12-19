@@ -66,7 +66,7 @@ function Invoke-GitHubApi {
 
 $exclude = @(
   '\\\.git\\', '\\\.venv\\', '\\venv\\', '\\node_modules\\', '\\__pycache__\\',
-  '\\\.pytest_cache\\', '\\build\\', '\\dist\\', '\\\.idea\\', '\\\.vscode\\'
+  '\\\.pytest_cache\\', '\\build\\', '\\dist\\', '\\\.idea\\', '\\\.vscode\\', '\\data\\_archive\\'
 )
 $excludeExt = @('\.mp4$', '\.mov$', '\.zip$', '\.7z$', '\.exe$')
 

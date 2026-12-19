@@ -9,6 +9,7 @@
 - [x] 比赛项目框架（目录、文档、验收表、测试骨架）
 - [x] 3 个可运行的测试用例骨架
 - [x] GitHub 仓库、自动上传脚本与 CI
+- [x] 门电路测试样例网表入库（非门反馈偏置）
 - [ ] 解析器（`.eprj3` / 网表导入）
 - [ ] 图元—引脚—网络映射与图结构
 - [ ] 解释面板 + 图元联动
@@ -57,6 +58,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 ├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
 ├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
 ├─ examples/                 # 示例网表
+├─ submissions/               # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
 ├─ demo/                     # 演示视频、截图
 ├─ scripts/                  # setup / run / check 脚本
 ├─ 参赛材料/                  # 提交清单、报名信息
@@ -84,6 +86,9 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 - [复现说明](docs/05-复现说明.md)
 - [评审要点对照](docs/06-评审要点对照.md)
 - [开发计划](docs/07-开发计划.md)
+- [工作流程与约束](docs/08-工作流程与约束.md)
+- [数据模型与映射算法](docs/09-数据模型与映射算法.md)
+- [工作日志](docs/10-工作日志.md)
 
 ## 许可证
 
