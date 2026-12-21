@@ -1,4 +1,4 @@
-# 74HC 基本逻辑门（00 / 04 / 08 / 32）
+# 74HC 基本逻辑门（00 / 04 / 08 / 32 / 86）
 
 ## 器件类型
 
@@ -12,6 +12,7 @@
 | 74HC04 | 六反相器 | 6 个 NOT | Y = ¬A |
 | 74HC08 | 四 2 输入与门 | 4 个 AND | Y = A·B |
 | 74HC32 | 四 2 输入或门 | 4 个 OR | Y = A+B |
+| 74HC86 | 四 2 输入异或门 | 4 个 XOR | Y = A⊕B |
 
 ## 引脚与连接
 
@@ -38,3 +39,4 @@
 ## 来源
 
 - TI CD74HC00 数据手册：https://www.ti.com.cn/cn/lit/ds/symlink/cd74hc00.pdf
+- TI SN74HC86 数据手册：https://www.ti.com/lit/ds/symlink/sn74hc86.pdf
