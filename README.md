@@ -10,6 +10,7 @@
 - [x] 3 个可运行的测试用例骨架
 - [x] GitHub 仓库、自动上传脚本与 CI
 - [x] 门电路测试样例网表入库（非门反馈偏置）
+- [x] 三套仿真后端入仓：CircuitJS 网页仿真、Multisim、Proteus
 - [ ] 解析器（`.eprj3` / 网表导入）
 - [ ] 图元—引脚—网络映射与图结构
 - [ ] 解释面板 + 图元联动
@@ -53,7 +54,8 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 嘉立创/
 ├─ README.md                 # 本文件（中文说明，含比赛话题）
 ├─ LICENSE                   # LGPL-2.1
-├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明
+├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明、仿真后端手册
+├─ sim_backend/              # 仿真后端：CircuitJS 网页端、multisimforge、proteus
 ├─ src/                      # 源码：parser / graph / explain / web / api
 ├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
 ├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
@@ -75,7 +77,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 
 ## 项目边界
 
-首期只做**只读解析与交互解释**，不做仿真、不做自动画板；仿真作为后续规划。
+首期主体仍为**只读解析与交互解释**；仿真能力作为可插拔后端单列，默认使用 CircuitJS 网页仿真，按需调用本地 Multisim 或 Proteus，不影响主解析与讲解流程。
 
 ## 文档
 
@@ -89,6 +91,9 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 - [工作流程与约束](docs/08-工作流程与约束.md)
 - [数据模型与映射算法](docs/09-数据模型与映射算法.md)
 - [工作日志](docs/10-工作日志.md)
+- [Multisim 仿真后端使用手册](docs/11-Multisim仿真后端使用手册.md)
+- [Proteus 仿真后端使用手册](docs/12-Proteus仿真后端使用手册.md)
+- [仿真后端总览](sim_backend/README.md)
 
 ## 许可证
 

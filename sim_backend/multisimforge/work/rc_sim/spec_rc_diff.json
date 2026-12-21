@@ -1,0 +1,46 @@
+{
+ "netlist": "* RC differentiator: C=3300p, R=30k, square 0-3V 1kHz\nV1 vin 0 PULSE(0 3 0 100n 100n 0.5m 1m)\nC1 vin vout 3300p\nR1 vout 0 30k\nXSC1 vin vout 0 nc1 0 nc2 OSCILLOSCOPE\n",
+ "output": "work/rc_sim/rc_diff.ms14",
+ "layout": {
+  "V1": [
+   108,
+   216
+  ],
+  "C1": [
+   252,
+   180
+  ],
+  "R1": [
+   396,
+   252,
+   90
+  ],
+  "XSC1": [
+   540,
+   126
+  ],
+  "GND": [
+   [
+    108,
+    306
+   ],
+   [
+    396,
+    342
+   ],
+   [
+    612,
+    198
+   ]
+  ]
+ },
+ "instruments": {
+  "XSC1": {
+   "timebase": "200us",
+   "a_scale": "5V",
+   "b_scale": "1V",
+   "trigger": "none"
+  }
+ },
+ "sim_time": "3ms"
+}

@@ -1,0 +1,236 @@
+# 让 AI 做 Proteus 工程 · 实操手册
+
+> 这份文档是给"另一个 AI"看的：路径、API、电气规则、踩过的坑、交付检查。
+> 来源：十字路口交通灯 74LS160/138/153/192/48 仿真项目，实测 60+ 轮迭代总结。
+
+---
+
+## 0. 环境与文件位置（全部已验证存在）
+
+| 东西 | 路径 |
+|---|---|
+| Proteus 主程序 | `C:\Proteus 8 Professional\BIN\PDS.EXE`（8.17 SP2） |
+| 器件库 | `C:\Proteus 8 Professional\DATA\LIBRARY` |
+| 图纸模板 | `C:\Proteus 8 Professional\DATA\TEMPLATES\`（`111.DTF`、`simism123.DTF` 为无标题栏模板；`DEFAULT.DTF`、`Landscape A0.DTF`…） |
+| 空白模板工程 | `C:\Proteus 8 Professional\DATA\SAMPLES\Graph Based Simulation\Rescap.pdsprj` |
+| API 库（vendored） | `C:\Users\KUNCLEUS\Desktop\works\eda\dual_mcu\vendor` |
+| 专用 Python | `C:\Users\KUNCLEUS\Desktop\works\eda\.venv-proteus\Scripts\python.exe` |
+| 整机生成器（成品） | `...\eda\dice\build_full.py` |
+| 单方向验证生成器 | `...\eda\dice\build_main4.py` |
+| 仿真可行性检查 | `...\eda\dice\traffic_err.py`（启动 PDS 跑仿真，检测错误对话框） |
+| 纸张大小 | `...\eda\dice\paper.py` |
+| 最终电路 | `C:\Users\KUNCLEUS\Desktop\交通灯_验证\OK6_红绿灯修正.pdsprj`（61 元件） |
+| 标签拉开版 | `...\交通灯_验证\OK7_标签拉开.pdsprj` |
+
+---
+
+## 1. 最小可运行骨架
+
+```python
+import sys, pathlib
+sys.path.insert(0, r"C:\Users\KUNCLEUS\Desktop\works\eda\dual_mcu\vendor")
+import device_library
+REAL = pathlib.Path(r"C:\Proteus 8 Professional\DATA\LIBRARY")
+device_library.LIBRARY_ROOT = REAL                      # 必须指向真实器件库
+device_library.Library.__init__.__defaults__ = (REAL,)   # 不补这一行 import_device 会找不到库
+
+from proteus_automatic_api import Circuit
+
+c = Circuit(template_project=r"C:\Proteus 8 Professional\DATA\SAMPLES\Graph Based Simulation\Rescap.pdsprj")
+
+for d in ("CLOCK", "74LS160", "74LS138", "7SEG-COM-CATHODE"):
+    try:
+        c.import_device(d)          # 用到的器件必须先导入
+    except Exception:
+        pass
+
+c.add("CLOCK", "V1", "1Hz", 0, 0)       # device, ref, value, x, y
+c.add("74LS160", "U2", "74LS160", 40*100_000, 0)
+
+def net(name, *pins):                   # pins 写成 "U2.Q0" 或 ("U2","Q0")
+    for p in pins:
+        c.add_terminal("label", name, pin=tuple(p.split(".")))
+
+net("CLK", "V1.*", "U2.CLK")
+c.add_terminal("power", "VCC", pin=("U2", "ENP"))
+c.add_terminal("ground", "GND", pin=("U2", "D0"))
+
+c.save(r"C:\...\out.pdsprj", title="Traffic Light", overwrite=True)
+```
+
+**坐标单位**：`1 mm = 100_000`（内部是 1e-5 mm）。
+`c.add()` 的 x/y 是整数（这个单位），不会自动缩放，写 `40` 就是 0.4 µm。
+
+**API 方法**（`Circuit`）：
+```
+open(path) / save(dst, title=None, overwrite=False)
+add(device, ref, value, x, y, *, rotation=0, mirror_x=False, mirror_y=False, properties=None)
+add_terminal(kind, name, pin=None, *, position=None, rotation=None)   kind = "label" | "power" | "ground"
+delete_terminal(id) / terminals() / components() / pins(ref) / nets() / move(ref, x, y)
+connect(...) / delete_component(...) / rotate(ref, …) / mirror(...)
+import_device(name) / import_from_project(path)
+```
+
+---
+
+## 2. 连线规则（照着做，不会错）
+
+1. **只用网络标号端子**（`add_terminal("label", "NETNAME", pin=("U2","Q0"))`）；同名 = 同一个网络。
+2. **一个引脚只能有一个端子**。重复会报：
+   `No simple junction bus fits this layout: Pins share the same bus attachment`
+   → 用 `c.nets()` 先看网络已有成员，再决定是否要重复接。
+3. **先 `c.add()` 器件，再 `add_terminal`**，否则报 `Unknown component in connection`。
+4. 器件必须出现在 `import_device` 列表里，否则 `Device is not in the imported template library`。
+5. **位号格式**：`[A-Z][A-Z0-9_]*[0-9][A-Z0-9_]*`（如 U2、R12、DS100），不能重复、不能过长 →
+   `Duplicate/oversized reference`。不同方向建议用不同百位：主干 100+、支干 200+。
+6. 电源用 `add_terminal("power","VCC",pin=…)`，地用 `add_terminal("ground","GND",pin=…)`。
+   不要试图用 label 名 "VCC" 代替电源端子。
+7. 保存前自检（必须）：遍历 `c.nets()`，确认关键网络的端点集合 = 预期（如 Q0 必须含
+   U2.Q0 + U3.A + 6 片 153 的 A）。自检不过**不要出图**。
+
+---
+
+## 3. Proteus 器件实际引脚名（本机库，逐字抄）
+
+| 器件 | 引脚名 |
+|---|---|
+| 74LS160 | D0 D1 D2 D3 Q0 Q1 Q2 Q3 ENP ENT CLK LOAD MR RCO |
+| 74LS138 | A B C E1 E2 E3 Y0~Y7 |
+| 74LS153 | 1X0~1X3 1Y 2X0~2X3 2Y A B 1E 2E |
+| 74LS192 | D0~D3 Q0~Q3 UP DN TCU TCD PL MR |
+| 74LS48 | A B C D QA~QG BI/RBO RBI LT |
+| 74LS30 | A~H Y（8 输入与非门） |
+| 74LS74 | D Q CLK $Q$ S R |
+| 7SEG-COM-CATHODE | A B C D E F G COM |
+| LED-RED / LED-GREEN / LED-YELLOW | A K |
+| RESISTOR / CAPACITOR | 1 2 |
+| CLOCK | `*`（输出脚，用 `"V1.*"`） |
+
+注意：`74LS04`、`74LS08` 在本库里是**单门器件**（每片只有 1 个门，多门请多放几片）。
+引脚名有斜杠的（`BI/RBO`）直接写 `"U105.BI/RBO"` 即可。
+
+---
+
+## 4. 电气规则 + 踩过的坑（最重要的部分）
+
+### 4.1 控制脚极性（低有效，最常翻车）
+| 芯片 | 脚 | 有效电平 |
+|---|---|---|
+| 74LS192 | **MR** | **高有效**（接 GND=正常计数；接高=清零） |
+| 74LS192 | **PL** | **低有效**（接 VCC=不装载；接低=一直装 D 的值） |
+| 74LS192 | UP / DN | 上升沿时钟 |
+| 74LS160 | **MR** | **低有效**（接 GND=一直清零 → 状态永远是 0） |
+| 74LS160 | **LOAD** | **低有效（同步）** |
+| 74LS153 | 1E / 2E | 低有效使能（接地=使能） |
+| 74LS138 | E1 高 / E2、E3 低 | 输出 Yn 低有效 |
+| 74LS48 | LT / BI/RBO / RBI | 低有效 → 不用的必须接 **VCC**，否则全灭 |
+
+### 4.2 低有效信号合并要用「与门」
+`S0..S3` 是低有效的（同一时刻只有一个为低）。
+- "两个相位任一有效" = 低有效信号的 **OR** = **AND 门**（`AND(0,1)=0`）。
+  踩坑：红灯用了 74LS32 或门 → 永远不亮。
+- "装载条件 = 全 0 或 全 1 都触发" = 低有效的两个检测输出用 **AND** 合并（74LS08）。
+- 用或门（74LS32）会变成"必须两个都为低"，永远不成立。
+
+### 4.3 上电初态不可控
+- 74LS192 的模型上电常见 **1111**（不是 0）；74LS160 也见过初态=2。
+- **不要用 RC 做上电清零**：仿真里电容的直流工作点会让 MR 挂着（要么一直清零卡 0，要么无效）。
+- 可靠做法：加**"全 1 检测"**（74LS30 直接接 8 个原始输出）并入装载门，上电瞬间自动装入预置数。
+
+### 4.4 状态机不要用组合逻辑窄脉冲当时钟
+Proteus 数字门是**零延迟**的：由 "==01 检测" 这类门电路形成的脉冲宽度不足一个仿真步长，
+74LS160 的 CLK 有时抓到、有时抓不到 → 状态乱跳 / 卡死 / 丢相位。
+**正确做法**：`CLK ← 1 Hz 时钟`，`ENP = ENT ← "计数==01" 的电平`（电平保持整整一拍）。
+等价于"先到 0 的一方向决定相位结束"。
+
+### 4.5 LED 必须串电阻
+- LED 直挂在逻辑输出上会**把电平钳位**（高电平读成未知），还会让 PROSPICE 报
+  `TRAN: Timestep too small ... #L4_H4#branch`。
+- 每只 LED 串 **330 Ω**（VCC → R → LED 阳极 → LED 阴极 → 信号）。
+- 数码管段线不需要串电阻（74LS48 直接驱动）。
+- **不要**为了调试在逻辑脚上挂"指示灯"（会把关键信号拉塌——整台机器曾因此怎么都不动）。
+
+### 4.6 其它
+- 74LS30 多余的输入要接 VCC（高）才不影响结果。
+- 级联：个位 74LS192 的 **TCD → 十位 DN**，直接连，不要额外门（已验证可靠）。
+- 74LS160 做模 4：`MR` 接 VCC（不用），`LOAD = NOT(Q2)`，`D0~D3 = GND`；四状态才能装 4 组预置数。
+- 555 模拟定时（报告的 NE555 方案）在这个仿真里**起不来**（PROSPICE Gmin 不收敛）→
+  用 `CLOCK` 器件（属性 Frequency=1Hz）。交图时若必须画 555，可画上但不接进主电路。
+- 电源脚：Proteus 的 74 系列默认隐藏电源脚，通常不用接；如需显式供电视器件而定。
+
+---
+
+## 5. 标准工作流
+
+```
+① 画模块级框图（谁驱动谁，4 个相位 → 预置数 → 倒计时 → 显示）
+② 写生成器 build_xxx.py（一次产出完整工程，不手工拖线）
+③ 运行 → 打印网表自检 PASS（关键网络端点齐全）
+④ 用 dice\traffic_err.py <pdsprj> 或人工在 Proteus 里 调试→运行仿真
+⑤ 用户反馈现象（"第几秒 / 哪个方向 / 显示几 / 哪只灯"）→ 定位 → 改 → 重跑
+⑥ 交付前：无标题栏模板、A0 纸张、标签不重叠、无 LED 干扰（或已串电阻）
+```
+
+**重要方法论**：现象 → 假设 → 做**最小电路**验证假设（一个芯片 + 数码管/表），
+不要一次改整机。验证通过再推整机。
+
+---
+
+## 6. 常见报错速查
+
+| 报错 | 原因 | 修法 |
+|---|---|---|
+| `Duplicate/oversized reference` | 位号重复或不合规 | 换唯一位号（按方向分段编号） |
+| `Unknown component in connection` | net 引用了还没 add 的器件 | 先 add 再 net |
+| `Device is not in the imported template library` | 漏了 import_device | 补进导入列表 |
+| `Pins share the same bus attachment` | 一个引脚贴了两个端子 / 同一网络重复接 | 删重复的端子 |
+| `Unsupported sheet objects` | 文件被界面编辑过（图形对象） | 用生成器重出，或用界面手动改 |
+| `SPICE: Gmin stepping failed / singular matrix` | 有模拟器件（RC/555）不收敛，或 VCC-GND 短路 | 去掉模拟部分；检查电源端子 |
+| `TRAN: Timestep too small … #xxx#branch` | LED 直挂 / 理想源短路 | LED 串 330Ω |
+| `Real Time Simulation failed to start` | 同上 | 同上 |
+
+---
+
+## 7. 布局与标签（防重叠）
+
+- 用 `c.move(ref, x, y)` 把器件的引脚框左上对齐到 (x, y)：
+  `x = 目标x*MM - min(pin.x)`，`y = 目标y*MM - max(pin.y)`（注意 y 向下为负）。
+- 自动排布：每个器件按 `bbox + margin` 计算宽度（IC 2.6 mm、7SEG 4 mm、LED/R 3 mm），
+  横向间隔 ≥ 8 mm、行距 ≥ 10 mm，一行放不下换行。
+- **相邻引脚的标签会叠字**（只隔 2.5 mm）→ `add_terminal(..., position=(…) , rotation=…)`
+  让标签沿引脚方向外移，并**交替偏移 2.0 / 3.6 mm**。
+- 图纸：`dice\paper.py <pdsprj> <A0|A1|A2|A3|A4>` 设纸张大小（A0=260…）。
+- 去标题栏：Proteus 界面 **设计 → 编辑图纸属性 → 模板(模型名) → 选 111 或 simism123**。
+  （脚本改模板不生效，必须界面里改。）
+
+---
+
+## 8. 已跑通的交通灯参考结果（验收标准）
+
+四相位、51 秒一轮：
+
+| 相位 | 时长 | 主干道 | 支干道 | 主干灯 | 支干灯 |
+|---|---|---|---|---|---|
+| S0 | 25 s | 25→01 | 28→04 | 绿 | 红 |
+| S1 | 3 s | 03→00 | 03→00 | 黄 | 红 |
+| S2 | 20 s | 23→04 | 20→01 | 红 | 绿 |
+| S3 | 3 s | 03→00 | 03→00 | 红 | 黄 |
+
+器件：74LS160×1、74LS138×1、74LS153×6、74LS192×4、74LS48×4、7SEG×4、
+74LS30×5、74LS08×6、74LS04×19、LED×6、330Ω×6、CLOCK×1 → **61 个**.
+
+预置数表（S0…S3）：
+- 主干道：T1=[1,0,1,0]，U0=[1,1,1,1]，U1=[0,1,1,1]，U2=[1,0,0,0]，U3=[0,0,0,0]
+- 支干道：T1=[1,0,1,0]，U0=[0,1,0,1]，U1=[0,1,0,1]，U2=[0,0,0,0]，U3=[1,0,0,0]
+
+---
+
+## 9. 交付检查清单
+
+- [ ] 生成器可重跑（build_full.py），自检 PASS
+- [ ] 打开工程能跑仿真、无错误对话框
+- [ ] 无标题栏（模板 111 / simism123）
+- [ ] A0 图纸、器件与标签不重叠
+- [ ] LED 全部串 330Ω（或不放 LED）
+- [ ] 预置数表与相位灯色一致
+- [ ] 文件名用中文可辨（OK6_红绿灯修正.pdsprj 之类）

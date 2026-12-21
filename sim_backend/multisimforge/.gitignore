@@ -1,0 +1,24 @@
+# test and coverage artifacts
+.coverage
+.coverage.*
+htmlcov/
+
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+# local path overrides, never committed
+config.json
+# generated output and the machine-local part library
+work/*
+!work/rc_sim/
+!work/rc_sim/**
+out/
+tests/_out/
+parts/
+*.ms14
+!work/rc_sim/**/*.ms14
+work_*

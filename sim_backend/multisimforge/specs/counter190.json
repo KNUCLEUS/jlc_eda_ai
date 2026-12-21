@@ -1,0 +1,49 @@
+{
+ "netlist": "* simple 74LS190 counter with hex display\nV1 clk 0 PULSE(0 5 0 1u 1u 0.5 1)\nU1 74LS190N CLK=clk ^CTEN=0 ^U^/D=0 ^LOAD=1 A=0 B=0 C=0 D=0 QA=q0 QB=q1 QC=q2 QD=q3 ^RCO=nc1 MAX/MIN=nc2\nU2 DCD_HEX_GREEN 1=q0 2=q1 3=q2 4=q3\n",
+ "output": "out/counter190.ms14",
+ "layout": {
+  "V1": [
+   100,
+   260
+  ],
+  "U1": [
+   330,
+   260
+  ],
+  "U2": [
+   560,
+   240
+  ],
+  "GND": [
+   [
+    100,
+    360
+   ],
+   [
+    210,
+    180
+   ],
+   [
+    210,
+    220
+   ],
+   [
+    210,
+    260
+   ],
+   [
+    210,
+    300
+   ],
+   [
+    210,
+    340
+   ],
+   [
+    440,
+    180
+   ]
+  ]
+ },
+ "sim_time": "50ms"
+}

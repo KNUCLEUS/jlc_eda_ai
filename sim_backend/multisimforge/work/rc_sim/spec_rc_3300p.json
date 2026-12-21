@@ -1,0 +1,46 @@
+{
+ "netlist": "* RC step response: R=10k C=3300pF, square 0-3V 1kHz\nV1 vin 0 PULSE(0 3 0 100n 100n 0.5m 1m)\nR1 vin vout 10k\nC1 vout 0 3300p\nXSC1 vin vout 0 nc1 0 nc2 OSCILLOSCOPE\n",
+ "output": "work/rc_sim/rc_3300p.ms14",
+ "layout": {
+  "V1": [
+   108,
+   216
+  ],
+  "R1": [
+   252,
+   180
+  ],
+  "C1": [
+   396,
+   252,
+   90
+  ],
+  "XSC1": [
+   540,
+   126
+  ],
+  "GND": [
+   [
+    108,
+    306
+   ],
+   [
+    396,
+    342
+   ],
+   [
+    612,
+    198
+   ]
+  ]
+ },
+ "instruments": {
+  "XSC1": {
+   "timebase": "100us",
+   "a_scale": "5V",
+   "b_scale": "2V",
+   "trigger": "none"
+  }
+ },
+ "sim_time": "2ms"
+}

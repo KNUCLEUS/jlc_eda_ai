@@ -1,0 +1,6 @@
+{
+  "netlist": "* 74LS181 arithmetic test: A=8 B=5 S=1001 CN=1 -> F=13\nV1 one 0 DC 5\nU1 74LS181N S3=one S2=0 S1=0 S0=one M=0 CN=one ~A3=one ~A2=0 ~A1=0 ~A0=0 ~B3=0 ~B2=one ~B1=0 ~B0=one CN4=cout AEQB=nc1 ~P=nc2 ~G=nc3 ~F3=f3 ~F2=f2 ~F1=f1 ~F0=f0\nU2 DCD_HEX_GREEN 1=f0 2=f1 3=f2 4=f3\n",
+  "output": "out/alu181.ms14",
+  "layout": {"V1": [100, 260], "U1": [300, 260], "U2": [520, 230], "GND": [[100, 360], [240, 380], [380, 380], [300, 380]]},
+  "sim_time": "20ms"
+}

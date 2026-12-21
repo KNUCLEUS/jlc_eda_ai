@@ -1,0 +1,6 @@
+RC first-order step response R=10k C=1000pF
+V1 vin 0 PULSE(0 3 0 100n 100n 0.5m 1m)
+R1 vin vout 10k
+C1 vout 0 1000p
+.tran 1u 3m
+.end
