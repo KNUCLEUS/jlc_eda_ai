@@ -62,11 +62,29 @@ python tests/test_eprj3.py
 > Windows 上若 `python` 是 Microsoft Store 占位程序（报 exit 9009），把命令换成 `py -3`（如 `py -3 tests\run_tests.py`）。
 > 仿真区使用仓库自带的本地 CircuitJS 资源 `lib/circuitjs/`，打开模板即可加载，不需要联网；若浏览器限制本地文件，可在仓库根目录运行 `py -3 -m http.server 8000`，再访问 `http://localhost:8000/templates/gate-template.html`。
 
-## 给别人用：三步上手
+## 给别人用：先拉取，再使用
 
-1. `git clone https://github.com/KNUCLEUS/jlc_eda_ai.git`（或直接下载 ZIP）；
-2. 在仓库根目录运行 `py -3 tests\run_tests.py`（3/3 PASS）和 `py -3 tests\test_eprj3.py`（7 项 OK）；
-3. 浏览器打开 `templates/gate-template.html` 看讲解模板；自己的 `.eprj3` 工程可用 `py -3 -m src.parser.eprj3 "工程目录"` 解析出组件/引脚/网络。
+> 这是一个**持续更新**的仓库：第一次先 clone，之后每次使用前先 `git pull` 拉最新版。
+
+```powershell
+# 第一次：拉取
+git clone https://github.com/KNUCLEUS/jlc_eda_ai.git
+cd jlc_eda_ai
+
+# 以后每次使用前：更新到最新
+git pull
+
+# 自检（3/3 PASS + 7 项 OK）
+py -3 tests\run_tests.py
+py -3 tests\test_eprj3.py
+```
+
+拉下来之后，按需**单独使用任意一步**（不必跑完整链路）：
+
+- 讲解 → 浏览器打开 `templates/gate-template.html`（静态讲解 + 本地仿真区）；
+- 仿真 → `sim_backend/` 三选一（CircuitJS / Multisim / Proteus）；
+- 解析 → `py -3 -m src.parser.eprj3 "你的工程目录"`（`.eprj3` → 组件/引脚/网络）；
+- 原理图 / PCB → 按 `docs/08`~`docs/10` 的工作流。
 
 没有第三方 Python 依赖（只用标准库）；Multisim/Proteus 后端是可选的，需要本机装有对应软件，见 `docs/11`、`docs/12`。
 
