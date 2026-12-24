@@ -4,7 +4,7 @@
 
 目标是把 **需求 → 网页原理图讲解 → 电路仿真 → 嘉立创 EDA 原理图 → PCB → 实物** 的硬件开发流程，沉淀成一套可复用的 AI Agent 工作流。
 
-当前仓库先交付可运行的第一阶段：示例网表解析、图结构、规则解释与拒答，以及网页原理图讲解模板；后续继续补 `.eprj3` 工程解析、图元联动、仿真后端联动与嘉立创原理图/PCB 流程。
+当前仓库先交付可运行的第一阶段：示例网表解析、`.eprj3` 工程只读解析、图结构、规则解释与拒答，以及网页原理图讲解模板；后续继续补图元联动、仿真后端联动与嘉立创原理图/PCB 流程。
 
 ## 当前状态
 
@@ -43,6 +43,17 @@ python tests/test_eprj3.py
 
 网页原理图讲解页直接用浏览器打开 `templates/gate-template.html` 即可查看。
 
+> Windows 上若 `python` 是 Microsoft Store 占位程序（报 exit 9009），把命令换成 `py -3`（如 `py -3 tests\run_tests.py`）。
+> 仿真区使用仓库自带的本地 CircuitJS 资源 `lib/circuitjs/`，打开模板即可加载，不需要联网；若浏览器限制本地文件，可在仓库根目录运行 `py -3 -m http.server 8000`，再访问 `http://localhost:8000/templates/gate-template.html`。
+
+## 给别人用：三步上手
+
+1. `git clone https://github.com/KNUCLEUS/jlc_eda_ai.git`（或直接下载 ZIP）；
+2. 在仓库根目录运行 `py -3 tests\run_tests.py`（3/3 PASS）和 `py -3 tests\test_eprj3.py`（7 项 OK）；
+3. 浏览器打开 `templates/gate-template.html` 看讲解模板；自己的 `.eprj3` 工程可用 `py -3 -m src.parser.eprj3 "工程目录"` 解析出组件/引脚/网络。
+
+没有第三方 Python 依赖（只用标准库）；Multisim/Proteus 后端是可选的，需要本机装有对应软件，见 `docs/11`、`docs/12`。
+
 ## 网页原理图讲解模板
 
 `templates/gate-template.html` 是项目讨论阶段确定的静态讲解页模板，数据集中在页面内的 `CIRCUIT` 对象，覆盖标题、需求、区域划分、器件、端口、导线、分区解释、芯片说明、逻辑结构分析、真值表与引脚分配。
@@ -59,6 +70,7 @@ python tests/test_eprj3.py
 ├─ LICENSE                   # LGPL-2.1
 ├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明、仿真后端手册
 ├─ sim_backend/              # 仿真后端：CircuitJS 网页端、multisimforge、proteus
+├─ lib/circuitjs/            # 本地 CircuitJS 资源（模板仿真区用；第三方，见其 README）
 ├─ templates/                # 网页原理图讲解模板
 ├─ src/                      # 源码：parser / graph / explain / web / api
 ├─ data/                     # 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）

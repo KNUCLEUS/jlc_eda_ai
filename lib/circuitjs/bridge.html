@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CircuitJS Bridge</title>
+<style>
+html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#000}
+#__gwt_historyFrame{width:0;height:0;border:0}
+.gwt-Frame{border:0 !important}
+.gwt-MenuBar-horizontal{font-size:12px !important}
+.gwt-MenuItem{font-size:12px !important}
+</style>
+<link rel="stylesheet" href="font/fontello.css">
+</head>
+<body>
+<iframe src="javascript:''" id="__gwt_historyFrame" style="width:0;height:0;border:0"></iframe>
+<script>window.alert=function(){};</script>
+<script src="lz-string.min.js"></script>
+<script src="circuitjs1/circuitjs1.nocache.js"></script>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search);
+  const cct=(q.get("cct")||"").trim();
+  const lines=cct.split("\n");
+  const sig=lines.length?lines[lines.length-1].trim():"";
+  let api=null,imported=false,hasSince=0,ready=false,outElms=[],batch=[],timer=null;
+  const send=(m)=>window.parent.postMessage(m,"*");
+  const fail=(msg)=>{send({type:"cjsError",message:msg});};
+  const collect=()=>{
+    if(!api)return;
+    try{
+      const els=api.getElements()||[];
+      outElms=els.filter(e=>{try{return e.getType()==="LogicOutputElm";}catch(err){return false;}});
+    }catch(e){}
+  };
+  const sample=()=>{
+    if(!api||!ready)return;
+    try{
+      const t=api.getTime()*1000;
+      const v=outElms.map(e=>{try{return e.getVoltage(0);}catch(err){return 0;}});
+      batch.push({t:t,v:v});
+    }catch(e){}
+  };
+  setInterval(()=>{if(batch.length){send({type:"cjsSamples",samples:batch});batch=[];}},60);
+  const start=Date.now();
+  timer=setInterval(()=>{
+    const w=window.CircuitJS1;
+    if(!w){
+      if(Date.now()-start>25000){clearInterval(timer);fail("CircuitJS 加载超时");}
+      return;
+    }
+    const a=w;
+    if(!imported){
+      api=a;
+      try{api.onupdate=sample;api.onanalyze=collect;}catch(e){}
+      try{api.importCircuit(cct+"\n",false);api.setSimRunning(true);}catch(e){}
+      imported=true;
+      return;
+    }
+    let cur="";
+    try{cur=api.exportCircuit();}catch(e){}
+    const has=sig&&cur&&cur.indexOf(sig)>=0;
+    if(!has){
+      try{api.importCircuit(cct+"\n",false);api.setSimRunning(true);}catch(e){}
+      hasSince=0;
+      return;
+    }
+    if(!hasSince)hasSince=Date.now();
+    if(Date.now()-hasSince>1600){
+      clearInterval(timer);
+      ready=true;
+      try{api.onupdate=sample;api.onanalyze=collect;}catch(e){}
+      collect();
+      send({type:"cjsReady",outs:outElms.length});
+    }
+  },250);
+})();
+</script>
+</body>
+</html>
