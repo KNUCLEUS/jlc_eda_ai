@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原理图讲解页</title>
+<style>
+  :root{
+    --bg:#f6f4ee; --panel:#ffffff; --line:#2b2b2b; --wire:#1f8a3b;
+    --muted:#6b6b6b; --edge:#d9d3c6; --accent:#1f5fa8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Microsoft YaHei",system-ui,sans-serif;background:var(--bg);color:#222;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+  header{padding:8px 18px;background:var(--panel);border-bottom:1px solid var(--edge);flex:none}
+  header h1{font-size:15px;font-weight:600;margin-bottom:2px}
+  header p{font-size:11.5px;color:var(--muted)}
+  main{flex:1;display:flex;min-height:0}
+  #stage{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px;padding:14px 16px;overflow-y:auto}
+  #board{flex:.86;min-height:185px;display:flex}
+  #board svg{width:100%;height:100%;display:block;background:#fff;border:1px solid var(--edge);border-radius:8px}
+  #simBox{flex:1.24;min-width:0;min-height:190px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--edge);border-radius:8px;overflow:hidden}
+  #scopeBox{flex:1;min-width:0;min-height:185px;display:flex;flex-direction:column;background:#0b1220;border:1px solid #1e2a3f;border-radius:8px;overflow:hidden}
+  #scopeBox.multi{flex:none;height:auto}
+  #scopeBox.multi .scope-grid{flex:none;grid-auto-rows:150px}
+  #waveWin{flex:none;height:243px;min-height:0;display:flex;flex-direction:column;background:#fbfdff;border-top:1px solid #d5dfec;overflow:hidden;box-shadow:0 -2px 6px rgba(25,45,80,.05)}
+  .panel-scroll{flex:1;min-height:0;overflow-y:auto;padding:12px 14px 8px}
+  .wavewin-head{flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;font-size:12px;font-weight:600;background:linear-gradient(90deg,#e7f7ee,#f5fbf8);border-bottom:1px solid #cfe8d8;color:#166534}
+  .wavewin-body{flex:1;min-height:0;overflow-y:auto;padding:8px 12px 10px 14px;background:#fbfdff}
+  .wavewin-body ul{margin:0;padding-left:15px;font-size:11px;line-height:1.55;color:#333}
+  .wavewin-body li{margin-bottom:4px}
+  .wavewin-body li::marker{color:#16a34a}
+  .scope-clock{font-size:10px;color:#7f93ae;margin-left:auto;margin-right:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .scope-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px;background:#0f182b;border-bottom:1px solid #1e2a3f;color:#e6edf7;font-size:12px}
+  .scope-head b{font-weight:600;display:inline-flex;align-items:center;gap:6px}
+  .scope-src{font-size:9.5px;font-weight:400;color:#6ee7b7;background:#123326;border:1px solid #1f513c;border-radius:8px;padding:1px 6px;white-space:nowrap}
+  .scope-legend{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+  .scope-chip{font-size:10px;color:#a9bbd4;background:#16233a;border-radius:10px;padding:2px 8px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .scope-chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .scope-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(120px,1fr);gap:10px;padding:8px 10px 10px;background:radial-gradient(circle at 20% 0%,#12203a 0%,#0b1220 62%)}
+  .scope-grid.single{grid-template-columns:1fr}
+  .scope-card{min-width:0;min-height:0;display:flex;flex-direction:column;background:#0d1628;border:1px solid #22314a;border-radius:6px;overflow:hidden}
+  .scope-card-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 9px;font-size:11px;color:#dbe7f8;border-bottom:1px solid #1c2a40}
+  .scope-name{font-weight:600;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px}
+  .scope-name i{width:7px;height:7px;border-radius:50%;display:inline-block}
+  .scope-meta{font-size:10px;color:#7f93ae;white-space:nowrap}
+  .scope-card canvas{flex:1;width:100%;min-height:0;display:block}
+  .sim-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid #e9e4d8;font-size:12px}
+  .sim-head b{font-weight:600}
+  .sim-head a{color:#1f5fa8;text-decoration:none;font-size:11px;white-space:nowrap}
+  .sim-wrap{position:relative;flex:1;min-height:0;background:#fff}
+  .sim-loading{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;color:#999;font-size:12px;background:#fff}
+  #simFrame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+  .sim-hint{flex:none;padding:6px 12px;border-top:1px solid #e9e4d8;background:#faf8f3;font-size:11px;color:#555;line-height:1.5}
+  .panel{width:392px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--edge);padding-bottom:14px;overflow:hidden}
+  .panel h2{font-size:12.5px;font-weight:600;margin:0 0 7px}
+  .analysis{margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid #eee}
+  .panel-win{border:1px solid #d5dfec;border-radius:8px;background:#fbfdff;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 2px rgba(25,45,80,.06)}
+  .panel-win h2{margin:0;padding:6px 10px;font-size:12px;font-weight:600;background:linear-gradient(90deg,#eaf2fb,#f6f9fd);border-bottom:1px solid #d5dfec;color:#1d3557;display:flex;align-items:center;gap:6px}
+  .panel-win.wave h2{background:linear-gradient(90deg,#e7f7ee,#f5fbf8);border-bottom-color:#cfe8d8;color:#166534}
+  .panel-win .win-body{padding:7px 10px 8px}
+  .panel-win .win-body ul{margin:0;padding-left:15px;font-size:11px;line-height:1.5;color:#333}
+  .panel-win .win-body li{margin-bottom:2px}
+  .panel-win.wave .win-body li::marker{color:#16a34a}
+  .win-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+  .kv{display:grid;grid-template-columns:78px 1fr;row-gap:3px;font-size:11px;line-height:1.45}
+  .kv .k{color:var(--muted)}
+  .kv .v{color:#222}
+  .region{margin-bottom:8px}
+  .region .head{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;margin-bottom:3px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+  .region ul{padding-left:16px;font-size:11.5px;line-height:1.5;color:#333}
+  .chips{margin-top:10px;padding-top:9px;border-top:1px solid #eee}
+  .chip{border-left:3px solid var(--accent);background:#f8f9fb;border-radius:0 6px 6px 0;padding:5px 8px;margin-bottom:5px}
+  .chip .name{font-size:11.5px;font-weight:600;color:#1d3557;margin-bottom:1px}
+  .chip .type{font-size:10.5px;color:var(--muted);margin-bottom:2px}
+  .chip .role{font-size:11px;line-height:1.45;color:#333}
+  .chip-note{margin-top:5px;font-size:10.5px;line-height:1.5;color:#666}
+  .block{margin-top:10px;padding-top:9px;border-top:1px solid #eee}
+  .block table{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.4}
+  .block th,.block td{border:1px solid #e3e0d8;padding:2px 4px;text-align:center}
+  .block th{background:#f3f1ea;color:#444;font-weight:600}
+  .block tr.hi td{background:#eef7ef}
+  .block .note{margin-top:4px;font-size:10.5px;line-height:1.45;color:#666}
+  .block ol,.block ul{padding-left:17px;font-size:11px;line-height:1.5;color:#333}
+  .block li{margin-bottom:2px}
+  .flow li::marker{color:var(--accent);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <p id="requirement"></p>
+</header>
+<main>
+  <div id="stage">
+    <section id="board">
+      <svg id="svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+            <path d="M10 0H0V10" fill="none" stroke="#ece6d8" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect x="-200" y="-200" width="2000" height="1400" fill="url(#grid)"/>
+        <g id="layer"></g>
+      </svg>
+    </section>
+    <section id="simBox">
+      <div class="sim-head">
+        <b>在线仿真 · <span id="simEngine">CircuitJS</span></b>
+        <a id="simLink" target="_blank" rel="noopener"></a>
+      </div>
+      <div class="sim-wrap">
+        <div class="sim-loading" id="simLoading">正在加载外部 CircuitJS 页面（需联网）…</div>
+        <iframe id="simFrame" title="CircuitJS 在线仿真页面" loading="eager" allow="fullscreen"></iframe>
+      </div>
+      <div class="sim-hint" id="simHint"></div>
+    </section>
+    <section id="scopeBox">
+      <div class="scope-head">
+        <b>示波器 · 输出波形 <span class="scope-src">CircuitJS 实测</span></b>
+        <span class="scope-clock" id="scopeClock"></span>
+        <span class="scope-legend" id="scopeLegend"></span>
+      </div>
+      <div class="scope-grid" id="scopeGrid"></div>
+    </section>
+  </div>
+  <aside class="panel" id="panel">
+    <div class="panel-scroll" id="panelScroll"></div>
+    <section id="waveWin">
+      <div class="wavewin-head">
+        <span class="win-dot" style="background:#22c55e;box-shadow:0 0 5px #22c55e"></span>
+        <span id="waveTitle">波形图分析</span>
+      </div>
+      <div class="wavewin-body" id="waveBody"></div>
+    </section>
+  </aside>
+</main>
+
+<script>
+const SVGNS="http://www.w3.org/2000/svg";
+const GATES={
+  AND:{label:"与门",L:-12,R:11,bubble:null,pins:[{n:"1",dx:-25,dy:5,dir:"in"},{n:"2",dx:-25,dy:-5,dir:"in"},{n:"3",dx:28,dy:0,dir:"out"}]},
+  OR:{label:"或门",L:-15,R:25,bubble:null,pins:[{n:"1",dx:-30,dy:5,dir:"in"},{n:"2",dx:-30,dy:-5,dir:"in"},{n:"3",dx:35,dy:0,dir:"out"}]},
+  XOR:{label:"异或门",L:-18,R:25,bubble:null,pins:[{n:"1",dx:-30,dy:5,dir:"in"},{n:"2",dx:-30,dy:-5,dir:"in"},{n:"3",dx:30,dy:0,dir:"out"}]},
+  NOT:{label:"非门",L:-10,R:10,bubble:13.5,pins:[{n:"1",dx:-25,dy:0,dir:"in"},{n:"2",dx:28,dy:0,dir:"out"}]}
+};
+
+const CIRCUIT={
+  title:"示例：(A·B)+C 或与逻辑",
+  requirement:"先对 A、B 做与运算，得到 AB，再与 C 做或运算，输出 Y = A·B + C。",
+  viewBox:"0 0 1000 420",
+  regions:[
+    {label:"输入区",x1:80,y1:90,x2:300,y2:345,color:"#1f5fa8"},
+    {label:"逻辑区",x1:330,y1:90,x2:740,y2:345,color:"#7a4fb5"},
+    {label:"输出区",x1:760,y1:90,x2:920,y2:345,color:"#1f8a3b"}
+  ],
+  comps:[
+    {type:"AND",x:470,y:210,ref:"U1",role:"A、B 相与得到 AB"},
+    {type:"OR",x:670,y:210,ref:"U2",role:"AB 与 C 相或得到 Y"}
+  ],
+  ports:[
+    {kind:"IN",x:150,y:150,label:"A"},
+    {kind:"IN",x:150,y:215,label:"B"},
+    {kind:"IN",x:150,y:310,label:"C"},
+    {kind:"OUT",x:840,y:210,label:"Y"}
+  ],
+  wires:[
+    {net:"A",lines:[[[150,150],[380,150],[380,205],[445,205]]],labelAt:[265,143]},
+    {net:"B",lines:[[[150,215],[445,215]]],labelAt:[295,208]},
+    {net:"C",lines:[[[150,310],[610,310],[610,215],[640,215]]],labelAt:[380,303]},
+    {net:"AB",lines:[[[498,210],[580,210],[580,205],[640,205]]],labelAt:[539,203]},
+    {net:"Y",lines:[[[705,210],[840,210]]],labelAt:[772,203]}
+  ],
+  explain:[
+    {region:"输入区",items:["A、B、C 为三个已命名的输入端口，信号由左向右进入电路","A、B 送入 U1 做与运算，C 直连 U2 的一个输入端"]},
+    {region:"逻辑区",items:["U1 与门：A、B 同时为高时，输出 AB 为高","U2 或门：AB 与 C 任意一个为高时，输出 Y 为高"]},
+    {region:"输出区",items:["Y 为最终输出端口，端口名即网络名","Y = A·B + C，可结合真值表逐项核对"]}
+  ],
+  chips:[
+    {ref:"U1",model:"74HC08",type:"四路 2 输入与门（使用其中 1 路）",role:"完成 A·B，只有 A、B 同时为高电平时输出高，得到中间信号 AB。"},
+    {ref:"U2",model:"74HC32",type:"四路 2 输入或门（使用其中 1 路）",role:"完成 AB+C，AB 或 C 只要有一路为高电平，输出 Y 即为高。"}
+  ],
+  chipNote:"两片芯片均用 5V 供电、共地；每片电源脚就近放 100nF 去耦电容；未用门的输入脚接 VCC 或 GND，不得悬空。",
+  analysis:{
+    summary:[
+      {k:"逻辑表达式",v:"Y = A·B + C"},
+      {k:"电路结构",v:"1 个与门 + 1 个或门，共 2 级门延迟"},
+      {k:"器件用量",v:"74HC08 一片、74HC32 一片，均为四路 2 输入门"},
+      {k:"设计特点",v:"C 支路不经过与门，只进入末级或门；A、B 先相与再与 C 相或"}
+    ],
+    wave:{
+      title:"波形图分析",
+      items:[
+        "示波器窗口 20ms，正好覆盖 A（50Hz）、B（100Hz）、C（200Hz）的全部 8 组输入组合；纵轴 0～5V，高电平为 5V、低电平为 0V",
+        "Y-SCOPE 高电平区间为 0～7.5ms、10～12.5ms、15～17.5ms，低电平区间为 7.5～10ms、12.5～15ms、17.5～20ms",
+        "0～7.5ms 内 C 在 0～2.5ms 与 5～7.5ms 为高，2.5～5ms 段由 A·B=1 维持高，说明 Y=AB+C 的两条支路都能把输出拉高",
+        "7.5～10ms 内 C=0 且 B=0，A·B=0，Y 跌落到 0V；12.5～15ms 虽 B=1，但 A=0、C=0，Y 仍保持低",
+        "15～17.5ms C 再次为高，Y 跟随变为高；17.5ms 后三路输入全低，Y 回到 0V，之后随下一轮扫描重复"
+      ]
+    },
+    truth:{
+      title:"真值表",
+      vars:["A","B","C"],
+      cols:[
+        {key:"AB",label:"AB"},
+        {key:"Y",label:"Y"}
+      ],
+      rows:[
+        ["0","0","0","0","0"],
+        ["0","0","1","0","1"],
+        ["0","1","0","0","0"],
+        ["0","1","1","0","1"],
+        ["1","0","0","0","0"],
+        ["1","0","1","0","1"],
+        ["1","1","0","1","1"],
+        ["1","1","1","1","1"]
+      ],
+      note:"只有 A、B 同时为 1 时中间节点 AB 才为 1；只要 AB 或 C 任一为 1，输出 Y 即为 1。"
+    },
+    flow:{
+      title:"信号传递路径",
+      steps:[
+        "A、B 两路输入同时送入 U1 与门，得到中间节点 AB = A·B",
+        "C 直连 U2 或门的一个输入端，不参与前级与运算",
+        "AB 送入 U2 另一个输入端，与 C 相或得到 Y = AB + C",
+        "Y 经输出端口引出，网络名与端口名一致，便于对照原理图与 PCB"
+      ]
+    },
+    simWatch:{
+      title:"波形与电流观察要点",
+      items:[
+        "外部 CircuitJS 页面自动运行：A、B、C 由 50/100/200Hz 方波源驱动，对应原理图三个输入端口；一个 20ms 周期覆盖全部 8 组输入组合",
+        "Y 输出波形在仿真图下方独立示波器框中实时滚动显示（Y-SCOPE），纵轴 0～5V、横轴 20ms 窗口，右侧亮点为当前输出电平；Y 同时经 220Ω 负载电阻接地，高电平时黄色流动圆点从门输出流向地，表示传统电流方向",
+        "内部节点 AB 处留有 TP 探针，可拖到 A、B、C、AB、Y 任一节点读取该点电压",
+        "对照三路激励源与 Y-SCOPE：C 为高时 Y 为高；C 为低时只有 A、B 同时为高，Y 才为高，对应 Y = A·B + C",
+        "数字门输入脚为高阻，输入支路电流可忽略；黄色圆点主要显示输出负载的电流方向，不对应门输入脚稳态电流"
+      ]
+    },
+    pinmap:{
+      title:"芯片引脚分配（14 脚封装参考）",
+      head:["位号","型号","功能","输入脚","输出脚"],
+      rows:[
+        ["U1","74HC08","第 1 路与门","1、2 脚","3 脚"],
+        ["U2","74HC32","第 1 路或门","1、2 脚","3 脚"]
+      ],
+      note:"两片均为 14 脚封装：14 脚接 5V，7 脚接 GND；实际画嘉立创原理图时按此分配门单元与引脚号。"
+    },
+    checks:{
+      title:"上电前检查",
+      items:[
+        "5V 电源与 GND 不得反接，两片芯片电源脚各放一只 100nF 去耦电容",
+        "未使用的门输入端接 GND 或 VCC，输出端可悬空，输入禁止悬空",
+        "输入高电平接近 5V、低电平接近 0V；若外接按键或开关，需加上拉或下拉电阻",
+        "输出若接 LED 指示，应串联 470Ω～1kΩ 限流电阻，不能直接驱动大电流负载"
+      ]
+    }
+  }
+};
+
+const layer=document.getElementById("layer");
+function el(tag,attrs){const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+
+function gatePaths(type){
+  if(type==="AND")return [{d:"M -12 -10 L 0 -10 A 10 10 0 0 1 0 10 L -12 10 Z",fill:"#fff"}];
+  if(type==="OR")return [{d:"M -15 -10 C -4 -10 8 -6 25 0 C 8 6 -4 10 -15 10 C -7 0 -7 0 -15 -10 Z",fill:"#fff"}];
+  if(type==="XOR")return [
+    {d:"M -13 -10 C -2 -10 8 -6 25 0 C 8 6 -2 10 -13 10 C -5 0 -5 0 -13 -10 Z",fill:"#fff"},
+    {d:"M -18 -10 C -10 0 -10 0 -18 10",fill:"none"}
+  ];
+  if(type==="NOT")return [{d:"M -10 -10 L 10 0 L -10 10 Z",fill:"#fff"}];
+  return [];
+}
+
+function drawGate(g,c){
+  const d=GATES[c.type];
+  g.setAttribute("transform",`translate(${c.x},${c.y})`);
+  d.pins.forEach(p=>{
+    const x1=p.dir==="in"?d.L:(d.bubble?d.bubble+2.5:d.R);
+    g.appendChild(el("line",{x1:x1,y1:p.dy,x2:p.dx,y2:p.dy,stroke:"#2b2b2b","stroke-width":1}));
+  });
+  gatePaths(c.type).forEach(part=>g.appendChild(el("path",{d:part.d,fill:part.fill,stroke:"#2b2b2b","stroke-width":1.2})));
+  if(d.bubble)g.appendChild(el("circle",{cx:d.bubble,cy:0,r:2.5,fill:"#fff",stroke:"#2b2b2b","stroke-width":1}));
+  const ref=el("text",{x:0,y:-16,"font-size":10,"text-anchor":"middle",fill:"#222","font-weight":600});
+  ref.textContent=c.ref;g.appendChild(ref);
+  if(c.role&&!CIRCUIT.compact){const role=el("text",{x:0,y:30,"font-size":9,"text-anchor":"middle",fill:"#6b6b6b"});role.textContent=c.role;g.appendChild(role);}
+}
+
+function drawPort(g,p){
+  g.setAttribute("transform",`translate(${p.x},${p.y})`);
+  if(p.kind==="IN"){
+    g.appendChild(el("line",{x1:-20,y1:0,x2:0,y2:0,stroke:"#2b2b2b","stroke-width":1}));
+    g.appendChild(el("polygon",{points:"-14,-5 -14,5 0,0",fill:"#fff",stroke:"#2b2b2b","stroke-width":1}));
+  }else{
+    g.appendChild(el("line",{x1:0,y1:0,x2:20,y2:0,stroke:"#2b2b2b","stroke-width":1}));
+    g.appendChild(el("polygon",{points:"0,-5 14,0 0,5",fill:"#fff",stroke:"#2b2b2b","stroke-width":1}));
+  }
+  const t=el("text",{x:p.kind==="IN"?-24:24,y:3,"font-size":10,fill:"#222","text-anchor":p.kind==="IN"?"end":"start"});
+  t.textContent=p.label;g.appendChild(t);
+}
+
+function render(){
+  const svg=document.getElementById("svg");
+  if(CIRCUIT.viewBox)svg.setAttribute("viewBox",CIRCUIT.viewBox);
+  layer.innerHTML="";
+
+  CIRCUIT.regions.forEach(r=>{
+    layer.appendChild(el("rect",{x:r.x1,y:r.y1,width:r.x2-r.x1,height:r.y2-r.y1,fill:r.color+"0d",stroke:r.color,"stroke-width":1,"stroke-dasharray":"6 4",rx:8}));
+    layer.appendChild(el("rect",{x:r.x1+10,y:r.y1+8,width:r.label.length*13+16,height:20,fill:r.color,rx:5}));
+    const t=el("text",{x:r.x1+18,y:r.y1+22,"font-size":11,fill:"#fff","font-weight":600});
+    t.textContent=r.label;layer.appendChild(t);
+  });
+
+  const deg={};
+  CIRCUIT.wires.forEach(w=>{
+    const lines=w.lines||[w.pts];
+    lines.forEach(pts=>{
+      layer.appendChild(el("polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:"#1f8a3b","stroke-width":1.4}));
+      [pts[0],pts[pts.length-1]].forEach(pt=>{const k=pt[0]+","+pt[1];deg[k]=(deg[k]||0)+1;});
+    });
+    const first=lines[0];
+    const lx=w.labelAt?w.labelAt[0]:(first[0][0]+first[first.length-1][0])/2;
+    const ly=w.labelAt?w.labelAt[1]:(first[0][1]+first[first.length-1][1])/2-7;
+    const t=el("text",{x:lx,y:ly,"font-size":9,fill:"#1f5fa8","text-anchor":"middle"});
+    t.textContent=w.net;layer.appendChild(t);
+  });
+  Object.keys(deg).forEach(k=>{
+    if(deg[k]>=3){const [x,y]=k.split(",").map(Number);layer.appendChild(el("circle",{cx:x,cy:y,r:2.2,fill:"#1f8a3b"}));}
+  });
+
+  CIRCUIT.comps.forEach(c=>{const g=el("g",{});drawGate(g,c);layer.appendChild(g);});
+  CIRCUIT.ports.forEach(p=>{const g=el("g",{});drawPort(g,p);layer.appendChild(g);});
+
+  document.getElementById("title").textContent=CIRCUIT.title;
+  document.getElementById("requirement").textContent=CIRCUIT.requirement;
+
+  const panel=document.getElementById("panelScroll");
+  panel.innerHTML="";
+  const A=CIRCUIT.analysis||{};
+
+  if(A.summary&&A.summary.length){
+    const sec=document.createElement("div");sec.className="panel-win logic";
+    const h=document.createElement("h2");h.textContent="逻辑与结构分析";sec.appendChild(h);
+    const body=document.createElement("div");body.className="win-body";
+    const kv=document.createElement("div");kv.className="kv";
+    A.summary.forEach(it=>{
+      const k=document.createElement("div");k.className="k";k.textContent=it.k;
+      const v=document.createElement("div");v.className="v";v.textContent=it.v;
+      kv.appendChild(k);kv.appendChild(v);
+    });
+    body.appendChild(kv);sec.appendChild(body);panel.appendChild(sec);
+  }
+
+  const waveBox=document.getElementById("waveWin");
+  const waveBody=document.getElementById("waveBody");
+  const waveTitle=document.getElementById("waveTitle");
+  if(waveBox&&waveBody){
+    waveBody.innerHTML="";
+    if(CIRCUIT.sim&&A.wave&&A.wave.items&&A.wave.items.length){
+      if(waveTitle)waveTitle.textContent=A.wave.title||"波形图分析";
+      const ul=document.createElement("ul");
+      A.wave.items.forEach(it=>{const li=document.createElement("li");li.textContent=it;ul.appendChild(li);});
+      waveBody.appendChild(ul);
+      waveBox.style.display="flex";
+    }else{
+      waveBox.style.display="none";
+    }
+  }
+
+  CIRCUIT.explain.forEach(e=>{
+    const r=CIRCUIT.regions.find(r=>r.label===e.region);
+    const box=document.createElement("div");box.className="region";
+    const head=document.createElement("div");head.className="head";
+    const dot=document.createElement("span");dot.className="dot";dot.style.background=r.color;
+    head.appendChild(dot);head.appendChild(document.createTextNode(e.region));box.appendChild(head);
+    const ul=document.createElement("ul");
+    e.items.forEach(it=>{const li=document.createElement("li");li.textContent=it;ul.appendChild(li);});
+    box.appendChild(ul);panel.appendChild(box);
+  });
+
+  if(CIRCUIT.chips&&CIRCUIT.chips.length){
+    const sec=document.createElement("div");sec.className="chips";
+    const h=document.createElement("h2");h.textContent="器件与芯片作用";sec.appendChild(h);
+    CIRCUIT.chips.forEach(c=>{
+      const card=document.createElement("div");card.className="chip";
+      const name=document.createElement("div");name.className="name";name.textContent=c.ref+" · "+c.model;
+      const type=document.createElement("div");type.className="type";type.textContent=c.type;
+      const role=document.createElement("div");role.className="role";role.textContent=c.role;
+      card.appendChild(name);card.appendChild(type);card.appendChild(role);sec.appendChild(card);
+    });
+    if(CIRCUIT.chipNote){const note=document.createElement("div");note.className="chip-note";note.textContent=CIRCUIT.chipNote;sec.appendChild(note);}
+    panel.appendChild(sec);
+  }
+
+  function addBlock(title,fill){
+    const sec=document.createElement("div");sec.className="block";
+    const h=document.createElement("h2");h.textContent=title;sec.appendChild(h);
+    fill(sec);panel.appendChild(sec);
+  }
+
+  if(A.truth){
+    addBlock(A.truth.title||"真值表",sec=>{
+      const table=document.createElement("table");
+      const trh=document.createElement("tr");
+      A.truth.vars.concat(A.truth.cols.map(c=>c.label)).forEach(t=>{
+        const th=document.createElement("th");th.textContent=t;trh.appendChild(th);
+      });
+      table.appendChild(trh);
+      A.truth.rows.forEach(row=>{
+        const tr=document.createElement("tr");
+        row.forEach(cell=>{const td=document.createElement("td");td.textContent=cell;tr.appendChild(td);});
+        table.appendChild(tr);
+      });
+      sec.appendChild(table);
+      if(A.truth.note){const p=document.createElement("div");p.className="note";p.textContent=A.truth.note;sec.appendChild(p);}
+    });
+  }
+
+  if(A.flow){
+    addBlock(A.flow.title||"信号传递路径",sec=>{
+      const ol=document.createElement("ol");ol.className="flow";
+      A.flow.steps.forEach(s=>{const li=document.createElement("li");li.textContent=s;ol.appendChild(li);});
+      sec.appendChild(ol);
+    });
+  }
+
+  if(A.simWatch){
+    addBlock(A.simWatch.title||"仿真观察要点",sec=>{
+      const ul=document.createElement("ul");
+      A.simWatch.items.forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});
+      sec.appendChild(ul);
+    });
+  }
+
+  if(A.pinmap){
+    addBlock(A.pinmap.title||"芯片引脚分配",sec=>{
+      const table=document.createElement("table");
+      const trh=document.createElement("tr");
+      A.pinmap.head.forEach(t=>{const th=document.createElement("th");th.textContent=t;trh.appendChild(th);});
+      table.appendChild(trh);
+      A.pinmap.rows.forEach(row=>{
+        const tr=document.createElement("tr");
+        row.forEach(cell=>{const td=document.createElement("td");td.textContent=cell;tr.appendChild(td);});
+        table.appendChild(tr);
+      });
+      sec.appendChild(table);
+      if(A.pinmap.note){const p=document.createElement("div");p.className="note";p.textContent=A.pinmap.note;sec.appendChild(p);}
+    });
+  }
+
+  if(A.checks){
+    addBlock(A.checks.title||"上电前检查",sec=>{
+      const ul=document.createElement("ul");
+      A.checks.items.forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});
+      sec.appendChild(ul);
+    });
+  }
+
+  const frame=document.getElementById("simFrame");
+  const simBox=document.getElementById("simBox");
+  const loadingText=document.getElementById("simLoading");
+  if(loadingText)loadingText.textContent="正在加载 CircuitJS 本地仿真…";
+  const S=CIRCUIT.sim;
+  if(S&&(S.cct||S.url)){
+    const base=new URL(S.homepage||"../lib/circuitjs/circuitjs.html",location.href).href.replace(/\?.*$/,"");
+    const link=document.getElementById("simLink");
+    const loading=document.getElementById("simLoading");
+    if(S.cct&&!S.url){
+      bootCircuitJS(S,frame);
+      const localBase=new URL(S.base||"../lib/circuitjs/",location.href).href.replace(/\/?$/,"/");
+      link.href=localBase+"circuitjs.html?cct="+encodeURIComponent(S.cct.trim()+"\n")+"&whiteBackground=false&hideSidebar=true&hideMenu=true&editable=true&running=true&conventionalCurrent=true";
+    }else{
+      frame.src=S.url||base;
+      frame.addEventListener("load",()=>{loading.style.display="none";},{once:true});
+      link.href=S.homepage||S.url||base;
+    }
+    link.textContent=S.sourceLabel||"原仿真页面 ↗";
+    document.getElementById("simEngine").textContent=S.engine||"CircuitJS";
+    document.getElementById("simHint").textContent=S.hint||"";
+  }else{
+    simBox.style.display="none";
+  }
+  renderScopes();
+  syncWaveHeight();
+}
+
+let simBridge={frame:null,api:null,ready:false,buffer:[],outElms:[],lastT:0,cct:"",sig:"",base:""};
+let simMsgBound=false;
+
+function bootCircuitJS(S,frame){
+  const base=new URL(S.base||"../lib/circuitjs/",location.href).href.replace(/\?.*$/,"").replace(/\/?$/,"/");
+  const cct=(S.cct||"").trim();
+  const lines=cct.split("\n");
+  simBridge={frame:frame,api:null,ready:false,buffer:[],outElms:[],lastT:0,cct:cct,sig:lines[lines.length-1].trim(),base:base};
+  const loading=document.getElementById("simLoading");
+  const fail=msg=>{if(loading){loading.style.display="";loading.textContent=msg;}};
+  if(!simMsgBound){
+    simMsgBound=true;
+    window.addEventListener("message",ev=>{
+      const d=ev.data;
+      if(!d||typeof d!=="object")return;
+      if(d.type==="cjsError"){
+        fail("CircuitJS 加载失败："+d.message);
+        return;
+      }
+      if(d.type==="cjsReady"){
+        simBridge.ready=true;
+        if(loading)loading.style.display="none";
+        return;
+      }
+      if(d.type==="cjsSamples"&&Array.isArray(d.samples)){
+        const cfg=CIRCUIT.scope;
+        const buf=simBridge.buffer;
+        for(const s of d.samples){
+          if(!s||!Array.isArray(s.v))continue;
+          const t=Number(s.t)||0;
+          if(buf.length&&t<=buf[buf.length-1].t)continue;
+          buf.push({t:t,v:s.v});
+          simBridge.lastT=t;
+        }
+        const win=Math.max(20,(cfg&&cfg.windowMs)||20);
+        const cutoff=simBridge.lastT-win*2.5;
+        while(buf.length>2&&buf[0].t<cutoff)buf.shift();
+      }
+    });
+  }
+  frame.src=base+"bridge.html?whiteBackground=false&hideSidebar=true&hideMenu=true&editable=true&running=true&conventionalCurrent=true&cct="+encodeURIComponent(cct);
+  setTimeout(()=>{
+    if(!simBridge.ready&&loading&&loading.style.display!=="none")loading.textContent="正在等待 CircuitJS 仿真数据…";
+  },6000);
+}
+
+function collectOutputs(){
+  const api=simBridge.api||(simBridge.frame&&simBridge.frame.contentWindow&&simBridge.frame.contentWindow.CircuitJS1);
+  if(!api)return;
+  try{
+    const els=api.getElements()||[];
+    simBridge.outElms=els.filter(e=>{try{return e.getType()==="LogicOutputElm";}catch(err){return false;}});
+  }catch(e){}
+}
+
+function sampleSim(){
+  const api=simBridge.api;
+  if(!api)return;
+  let t=0;
+  try{t=api.getTime()*1000;}catch(e){return;}
+  const cfg=CIRCUIT.scope;
+  if(!cfg||!cfg.outputs||!cfg.outputs.length)return;
+  let els=simBridge.outElms;
+  if(!els||!els.length){collectOutputs();els=simBridge.outElms;}
+  const vals=[];
+  for(let i=0;i<cfg.outputs.length;i++){
+    const out=cfg.outputs[i];
+    let v=0;
+    try{
+      if(out.node&&api.getNodeVoltage)v=api.getNodeVoltage(out.node);
+      else if(els[i])v=els[i].getVoltage(0);
+      else if(api.getNodeVoltage)v=api.getNodeVoltage(out.key);
+    }catch(e){v=0;}
+    vals.push(v);
+  }
+  const buf=simBridge.buffer;
+  if(buf.length&&t<=buf[buf.length-1].t)return;
+  buf.push({t:t,v:vals});
+  simBridge.lastT=t;
+  const win=Math.max(20,(cfg.windowMs||20));
+  const cutoff=t-win*2.5;
+  while(buf.length>2&&buf[0].t<cutoff)buf.shift();
+}
+
+function drawScope(canvas,cfg,out,idx){
+  const dpr=window.devicePixelRatio||1;
+  const rect=canvas.getBoundingClientRect();
+  const w=Math.max(220,Math.round(rect.width));
+  const h=Math.max(100,Math.round(rect.height));
+  canvas.width=Math.round(w*dpr);
+  canvas.height=Math.round(h*dpr);
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const L=34,R=12,T=10,B=20;
+  const pw=w-L-R,ph=h-T-B;
+  const yOf=v=>T+(1-Math.max(0,Math.min(5,v))/5)*ph;
+  ctx.fillStyle="#0d1628";
+  ctx.fillRect(0,0,w,h);
+  ctx.lineWidth=1;
+  for(let i=0;i<=20;i++){
+    ctx.strokeStyle=i%5===0?"rgba(148,178,214,.22)":(i%2===0?"rgba(148,178,214,.12)":"rgba(148,178,214,.05)");
+    const x=L+pw*i/20;
+    ctx.beginPath();ctx.moveTo(x,T);ctx.lineTo(x,T+ph);ctx.stroke();
+  }
+  for(let v=0;v<=5;v++){
+    ctx.strokeStyle=v===0||v===5?"rgba(148,178,214,.28)":"rgba(148,178,214,.09)";
+    const y=yOf(v);
+    ctx.beginPath();ctx.moveTo(L,y);ctx.lineTo(L+pw,y);ctx.stroke();
+  }
+  ctx.font='9px "Microsoft YaHei",system-ui,sans-serif';
+  ctx.fillStyle="#8095b2";
+  ctx.textAlign="right";
+  ctx.textBaseline="middle";
+  ctx.fillText("5V",L-5,yOf(5));
+  ctx.fillText("0V",L-5,yOf(0));
+  ctx.textAlign="center";
+  ctx.textBaseline="top";
+  const buf=simBridge.buffer||[];
+  if(!buf.length||!simBridge.lastT){
+    ctx.fillText("等待 CircuitJS 仿真数据…",L+pw/2,T+ph/2-6);
+    return;
+  }
+  const win=cfg.windowMs||20;
+  const tEnd=simBridge.lastT;
+  const tStart=tEnd-win;
+  for(let i=0;i<=4;i++){
+    const t=tStart+win*i/4;
+    ctx.fillText(Math.max(0,t).toFixed(0)+"ms",L+pw*i/4,T+ph+5);
+  }
+  let baseIdx=-1;
+  for(let i=0;i<buf.length;i++){
+    if(buf[i].t<=tStart)baseIdx=i;else break;
+  }
+  let prevV=baseIdx>=0?(buf[baseIdx].v[idx]||0):(buf[0].v[idx]||0);
+  const pts=[[L,yOf(prevV)]];
+  for(let i=Math.max(0,baseIdx+1);i<buf.length;i++){
+    const s=buf[i];
+    if(s.t<tStart)continue;
+    const x=L+pw*Math.max(0,Math.min(1,(s.t-tStart)/win));
+    if(x<=L+0.1)continue;
+    pts.push([x,yOf(prevV)]);
+    prevV=s.v[idx]||0;
+    pts.push([x,yOf(prevV)]);
+  }
+  pts.push([L+pw,yOf(prevV)]);
+  ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.lineTo(L+pw,T+ph);
+  ctx.lineTo(L,T+ph);
+  ctx.closePath();
+  ctx.globalAlpha=.13;
+  ctx.fillStyle=out.color;
+  ctx.fill();
+  ctx.globalAlpha=1;
+  ctx.lineJoin="round";
+  ctx.lineCap="round";
+  ctx.save();
+  ctx.shadowColor=out.color;
+  ctx.shadowBlur=10;
+  ctx.strokeStyle=out.color;
+  ctx.lineWidth=2.2;
+  ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle=out.color;
+  ctx.lineWidth=1.1;
+  ctx.beginPath();
+  pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));
+  ctx.stroke();
+  ctx.strokeStyle="rgba(125,211,252,.38)";
+  ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(L+pw,T);ctx.lineTo(L+pw,T+ph);ctx.stroke();
+  const last=pts[pts.length-1];
+  ctx.save();
+  ctx.shadowColor=out.color;
+  ctx.shadowBlur=8;
+  ctx.fillStyle="#eaf7ff";
+  ctx.beginPath();ctx.arc(last[0],last[1],2.8,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+
+let scopeAnim={raf:0,cards:[],cfg:null};
+
+function renderScopes(){
+  const box=document.getElementById("scopeBox");
+  const grid=document.getElementById("scopeGrid");
+  const legend=document.getElementById("scopeLegend");
+  const clock=document.getElementById("scopeClock");
+  const cfg=CIRCUIT.scope;
+  if(scopeAnim.raf)cancelAnimationFrame(scopeAnim.raf);
+  scopeAnim={raf:0,cards:[],cfg:null};
+  if(!box||!grid||!cfg||!cfg.inputs||!cfg.outputs){
+    if(box)box.style.display="none";
+    return;
+  }
+  box.style.display="";
+  legend.innerHTML="";
+  cfg.inputs.forEach(inp=>{
+    const chip=document.createElement("span");
+    chip.className="scope-chip";
+    const dot=document.createElement("i");
+    dot.style.background=inp.color;
+    chip.appendChild(dot);
+    chip.appendChild(document.createTextNode(inp.name+" "+inp.freq+"Hz"));
+    legend.appendChild(chip);
+  });
+  grid.innerHTML="";
+  const nOut=cfg.outputs.length;
+  grid.classList.toggle("single",nOut===1);
+  box.classList.toggle("multi",nOut>2);
+  scopeAnim.cfg=cfg;
+  cfg.outputs.forEach((out,idx)=>{
+    const card=document.createElement("div");
+    card.className="scope-card";
+    const head=document.createElement("div");
+    head.className="scope-card-head";
+    const name=document.createElement("span");
+    name.className="scope-name";
+    const dot=document.createElement("i");
+    dot.style.background=out.color;
+    dot.style.boxShadow="0 0 6px "+out.color;
+    name.appendChild(dot);
+    name.appendChild(document.createTextNode(out.key+"-SCOPE · "+(out.title||out.key)));
+    const meta=document.createElement("span");
+    meta.className="scope-meta";
+    meta.textContent="0–5V · "+(cfg.windowMs||20)+"ms 窗口";
+    head.appendChild(name);
+    head.appendChild(meta);
+    const canvas=document.createElement("canvas");
+    card.appendChild(head);
+    card.appendChild(canvas);
+    grid.appendChild(card);
+    scopeAnim.cards.push({canvas:canvas,out:out,idx:idx});
+  });
+  const tick=()=>{
+    scopeAnim.cards.forEach(c=>drawScope(c.canvas,scopeAnim.cfg,c.out,c.idx));
+    if(clock){
+      if(simBridge.buffer.length)clock.textContent="实时采样 · t = "+simBridge.lastT.toFixed(1)+" ms";
+      else clock.textContent=simBridge.ready?"正在采样…":"连接 CircuitJS…";
+    }
+    scopeAnim.raf=requestAnimationFrame(tick);
+  };
+  scopeAnim.raf=requestAnimationFrame(tick);
+}
+function syncWaveHeight(){
+  const sb=document.getElementById("scopeBox"),ww=document.getElementById("waveWin");
+  if(sb&&ww){
+    let h=sb.getBoundingClientRect().height;
+    if(ww.parentElement)h=Math.min(h,ww.parentElement.clientHeight-190);
+    ww.style.height=Math.round(h)+"px";
+  }
+}
+window.addEventListener("resize",()=>{if(CIRCUIT.scope)renderScopes();syncWaveHeight();});
+if(window.ResizeObserver){
+  const sbEl=document.getElementById("scopeBox");
+  if(sbEl)new ResizeObserver(syncWaveHeight).observe(sbEl);
+}
+render();
+</script>
+</body>
+</html>

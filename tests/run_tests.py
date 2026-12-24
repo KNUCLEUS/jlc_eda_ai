@@ -1,20 +1,14 @@
-"""测试运行器（框架自检版）。
-
-当前阶段只验证：
-1. 三个用例目录、case.json、expected/*.json 是否齐全；
-2. expected 的 schema 是否符合约定；
-3. 拒答用例是否标记 reject=true。
-
-接入真实解释器后，把 fake_explain() 换成 src/explain 的调用。
-"""
-
-from __future__ import annotations
-
 import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parent
+sys.path.insert(0, str(REPO))
+
+from src.parser.parser import parse_netlist
+from src.explain.explain import explain
+
 CASES = ROOT / "cases"
 EXPECTED = ROOT / "expected"
 
@@ -27,18 +21,11 @@ def load_json(path: Path) -> dict:
         return json.load(f)
 
 
-def fake_explain(case: dict) -> dict:
-    """占位解释器：直接返回人工标注，用于框架自检。"""
-    return load_json(EXPECTED / f"{case['id']}.json")
-
-
 def validate_case(case: dict) -> list[str]:
     errors = []
     missing = REQUIRED_CASE_FIELDS - case.keys()
     if missing:
         errors.append(f"case.json 缺少字段: {sorted(missing)}")
-    if not (ROOT / ".." / ".." / "examples").exists():
-        pass  # 示例目录允许后续补充
     return errors
 
 
@@ -60,6 +47,41 @@ def validate_expected(expected: dict) -> list[str]:
         miss = REQUIRED_COMPONENT_FIELDS - c.keys()
         if miss:
             errors.append(f"元件 {c.get('ref', '?')} 缺少字段: {sorted(miss)}")
+    return errors
+
+
+def run_case(case: dict) -> tuple[dict, list[str]]:
+    netlist = parse_netlist(REPO / case["source"])
+    result, graph = explain(netlist["components"])
+    errors = []
+    if not netlist["components"]:
+        errors.append("解析结果为空")
+    if not graph["nets"]:
+        errors.append("图结构没有网络")
+    if result.get("reject") and not result.get("reason"):
+        errors.append("拒答缺少 reason")
+    return result, errors
+
+
+def compare_result(expected: dict, result: dict) -> list[str]:
+    errors = []
+    if expected.get("reject"):
+        if result.get("reject") is not True:
+            errors.append("期望拒答，但实际未拒答")
+        return errors
+    if result.get("reject") is True:
+        errors.append(f"期望正常解释，但实际拒答: {result.get('reason')}")
+        return errors
+    if expected.get("circuit") != result.get("circuit"):
+        errors.append(f"电路识别不一致: 期望 {expected.get('circuit')} 实际 {result.get('circuit')}")
+    exp_mods = [m["name"] for m in expected.get("modules", [])]
+    got_mods = [m["name"] for m in result.get("modules", [])]
+    if exp_mods != got_mods:
+        errors.append(f"模块不一致: 期望 {exp_mods} 实际 {got_mods}")
+    exp_comps = {c["ref"]: c["role"] for c in expected.get("components", [])}
+    got_comps = {c["ref"]: c["role"] for c in result.get("components", [])}
+    if exp_comps != got_comps:
+        errors.append(f"元件角色不一致: 期望 {exp_comps} 实际 {got_comps}")
     return errors
 
 
@@ -91,14 +113,14 @@ def main() -> int:
         expected = load_json(exp_file)
         errors += validate_expected(expected)
 
-        result = fake_explain(case)
+        result, runtime_errors = run_case(case)
+        errors += runtime_errors
+        errors += compare_result(expected, result)
 
         if expected.get("reject"):
             reject_total += 1
             if result.get("reject") is True:
                 reject_ok += 1
-            else:
-                errors.append("拒答用例未返回 reject=true")
 
         status = "PASS" if not errors else "FAIL"
         if errors:
@@ -118,7 +140,7 @@ def main() -> int:
 
     if failed:
         return 1
-    print("框架自检通过。下一步：接入 src/parser -> src/graph -> src/explain。")
+    print("真实解析、建图与解释流程通过。")
     return 0
 
 

@@ -10,7 +10,7 @@
 
 ## 1. 位置速查
 
-- 项目根目录：`C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge`
+- 项目根目录：`.\sim_backend\multisimforge`
 - 包和说明都在这个目录里：`multisimforge\`、`SKILL.md`、`docs\spec.md`、`docs\parts.md`、`examples\rc_lowpass.json`
 - 本次任务的脚本、网表、截图、报告源码：`<项目根>\work\rc_sim\`
   - `spec_*.json`：各电路的定义
@@ -22,7 +22,7 @@
   - `report_assets\`：报告里嵌的图
   - `manual\`：用户手动截的放大波形图（含光标读数）
   - `cap_*\`：每次 `capture` 的输出目录
-- 最终交付目录当时是 `C:\Users\KUNCLEUS\Desktop\RC一阶电路仿真\`：
+- 最终交付目录当时是 `$env:USERPROFILE\Desktop\RC一阶电路仿真\`：
   - `姓名-班级-仿真报告.docx` / `.pdf`
   - `姓名-班级-章节小结.docx` / `.pdf`
   - `仿真电路\*.ms14`
@@ -33,11 +33,11 @@
 
 - 主 Python（64 位，已装 numpy、pandas、python-docx、Pillow、**pywin32、scipy**）：
 
-  `C:\Users\KUNCLEUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
+  `$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe`
 
 - `multisimforge` 的 32 位 COM 辅助 Python（有 win32com）：
 
-  `C:\Users\KUNCLEUS\AppData\Local\MultisimForge\python32\python.exe`
+  `$env:LOCALAPPDATA\MultisimForge\python32\python.exe`
 
   **注意**：配置代码默认去找 `...\MultisimForge\.venv32\Scripts\python.exe`，这个路径在这台机器上不存在。必须用环境变量指到上面的 `python32\python.exe`。
 
@@ -50,8 +50,8 @@
 ### 每次开一个新的 PowerShell 先设的环境
 
 ```powershell
-$root = 'C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge'
-$py = 'C:\Users\KUNCLEUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+$root = '.\sim_backend\multisimforge'
+$py = '$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 $env:PYTHONPATH = $root
 $env:MULTISIMFORGE_PYTHON32 = "$env:LOCALAPPDATA\MultisimForge\python32\python.exe"
 Set-Location $root
@@ -174,7 +174,7 @@ print('warnings:', r.get('warnings', []))
 
 ## 8. 这次实验的数值/截图对应关系（防接错）
 
-报告最终：**18 页、图 1～图 15、表 1～表 3，另有 4 联电路图**。`build_report_rc.py` 里 `A` 指向 `report_assets`，`OUTDIR` 当时是 `C:\Users\KUNCLEUS\Desktop\RC一阶电路仿真`（重建前先确认目录/改 OUTDIR）。
+报告最终：**18 页、图 1～图 15、表 1～表 3，另有 4 联电路图**。`build_report_rc.py` 里 `A` 指向 `report_assets`，`OUTDIR` 当时是 `$env:USERPROFILE\Desktop\RC一阶电路仿真`（重建前先确认目录/改 OUTDIR）。
 
 | 报告图 | 文件（report_assets / 仿真截图） | 要点 |
 |---|---|---|
@@ -212,7 +212,7 @@ print('warnings:', r.get('warnings', []))
 
 ## 10. 指导书要求和缺项（已按它补过）
 
-指导书在 `C:\Users\KUNCLEUS\xwechat_files\wxid_5b27fkxrq8pq22_c8f8\msg\file\2026-12\《电路分析实验》指导书.docx`（微信缓存，别改）。
+指导书在 `$env:USERPROFILE\xwechat_files\<微信ID>\msg\file\2026-12\《电路分析实验》指导书.docx`（微信缓存，别改）。
 
 - 实验目的里提到了 **零输入、零状态、完全响应**；6.1 的上升沿=零状态、下降沿=零输入，6.5 补了 5kHz 全响应。
 - 实验报告第 1 条要 **Uc 和 UR 两条曲线**：我们补了图 6（uR）；之前只放了 uC。
@@ -227,14 +227,14 @@ print('warnings:', r.get('warnings', []))
 
 ```text
 你在 Windows 上接手一个 Multisim 仿真任务。请先只读这几份材料：
-1) C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\SKILL.md
+1) .\sim_backend\multisimforge\SKILL.md
 2) 同目录 docs\spec.md 和 examples\rc_lowpass.json
 3) 同目录 work\rc_sim\build_variants.py、build_report_rc.py、capture_no_adjust.py
 4) 同目录 work\rc_sim\给其他AI的Multisim操作指南.md
 
 环境：
-$root='C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge'
-$py='C:\Users\KUNCLEUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+$root='.\sim_backend\multisimforge'
+$py='$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 $env:PYTHONPATH=$root
 $env:MULTISIMFORGE_PYTHON32="$env:LOCALAPPDATA\MultisimForge\python32\python.exe"
 Set-Location $root

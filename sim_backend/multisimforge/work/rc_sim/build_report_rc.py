@@ -7,8 +7,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml.ns import qn
 from docx.oxml import OxmlElement
 
-A = r'C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim\report_assets'
-OUTDIR = r'C:\Users\KUNCLEUS\Desktop\RC一阶电路仿真'
+A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'report_assets')
+OUTDIR = os.environ.get('RC_REPORT_OUTDIR', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output'))
 os.makedirs(OUTDIR, exist_ok=True)
 OUT = os.path.join(OUTDIR, '姓名-班级-仿真报告.docx')
 

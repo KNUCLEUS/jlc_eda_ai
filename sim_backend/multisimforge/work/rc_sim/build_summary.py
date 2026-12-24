@@ -5,7 +5,7 @@ from docx.shared import Pt, Cm
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml.ns import qn
 
-OUT = r'C:\Users\KUNCLEUS\Desktop\RC一阶电路仿真\姓名-班级-章节小结.docx'
+OUT = os.environ.get('RC_SUMMARY_OUT', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'output', '姓名-班级-章节小结.docx'))
 doc = Document()
 sec = doc.sections[0]
 sec.page_width = Cm(21); sec.page_height = Cm(29.7)
@@ -45,5 +45,6 @@ for h, t in [
     r = q.add_run(h); rf(r, 12, True)
     p(t)
 
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
 doc.save(OUT)
 print('saved', OUT)

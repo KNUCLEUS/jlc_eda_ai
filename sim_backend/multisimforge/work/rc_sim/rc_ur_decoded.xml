@@ -12590,7 +12590,7 @@ MSM_ASYS_OPT:long{1}
 <CIRToInfoMap>
 <CIRToInfoMapItem CIRKey="&amp;ASCV1">
 <RefDesInfo Class="CIITHierRefDesInfo" IRPrefix="&amp;ASCV" IRNumber="1" Locked="0" IRSection="" IRSectionID="0" SpiceTemplate="">
-<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0V1!0C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCV" Number="1">
+<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0V1!0.\sim_backend\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCV" Number="1">
 <RefDesData/>
 </RefDesInfoData>
 <PinOrderCIR/>
@@ -12602,7 +12602,7 @@ MSM_ASYS_OPT:long{1}
 </CIRToInfoMapItem>
 <CIRToInfoMapItem CIRKey="&amp;ASCC1">
 <RefDesInfo Class="CIITHierRefDesInfo" IRPrefix="&amp;ASCC" IRNumber="1" Locked="0" IRSection="" IRSectionID="0" SpiceTemplate="">
-<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0C1!0C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCC" Number="1">
+<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0C1!0.\sim_backend\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCC" Number="1">
 <RefDesData/>
 </RefDesInfoData>
 <PinOrderCIR/>
@@ -12614,7 +12614,7 @@ MSM_ASYS_OPT:long{1}
 </CIRToInfoMapItem>
 <CIRToInfoMapItem CIRKey="&amp;ASCR1">
 <RefDesInfo Class="CIITHierRefDesInfo" IRPrefix="&amp;ASCR" IRNumber="1" Locked="0" IRSection="" IRSectionID="0" SpiceTemplate="">
-<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0R1!0C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCR" Number="1">
+<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="128" RefDesCount="2" RefDes="&amp;ASC!0!0!0R1!0.\sim_backend\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCR" Number="1">
 <RefDesData/>
 </RefDesInfoData>
 <PinOrderCIR/>
@@ -12626,7 +12626,7 @@ MSM_ASYS_OPT:long{1}
 </CIRToInfoMapItem>
 <CIRToInfoMapItem CIRKey="&amp;ASCXSC1">
 <RefDesInfo Class="CIITHierRefDesInfo" IRPrefix="&amp;ASCXSC" IRNumber="1" Locked="0" IRSection="" IRSectionID="0" SpiceTemplate="">
-<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="130" RefDesCount="2" RefDes="&amp;ASC!0!0!0XSC1!0C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCXSC" Number="1">
+<RefDesInfoData Class="CIITHierRefDes" RefDesBufSize="260" RefDesStrSize="130" RefDesCount="2" RefDes="&amp;ASC!0!0!0XSC1!0.\sim_backend\multisimforge\work\rc_sim\rc_ur_1000p.ms14!01!0rc_ur_1000p!0" SectionBufSize="0" SectionStrSize="0" Section="&amp;ASC(null)" Prefix="&amp;ASCXSC" Number="1">
 <RefDesData/>
 </RefDesInfoData>
 <PinOrderCIR/>

@@ -1,19 +1,24 @@
-# 面向新手的电路图元定位与交互解释辅助工具
+# 从仿真到实物的硬件全流程 Agent
 
 > 参赛话题：**#嘉立创EDA AI生态热身赛**
 
-一句话：导入嘉立创EDA专业版的工程/网表，左侧显示只读原理图（可高亮），右侧给出**可定位、可核查、防幻觉**的元件与模块解释——做小白看电路图时的“导游”。
+目标是把 **需求 → 网页原理图讲解 → 电路仿真 → 嘉立创 EDA 原理图 → PCB → 实物** 的硬件开发流程，沉淀成一套可复用的 AI Agent 工作流。
+
+当前仓库先交付可运行的第一阶段：示例网表解析、图结构、规则解释与拒答，以及网页原理图讲解模板；后续继续补 `.eprj3` 工程解析、图元联动、仿真后端联动与嘉立创原理图/PCB 流程。
 
 ## 当前状态
 
 - [x] 比赛项目框架（目录、文档、验收表、测试骨架）
-- [x] 3 个可运行的测试用例骨架
+- [x] 示例网表解析器（元件、类型、参数、引脚网络）
+- [x] 图元—引脚—网络图结构与电源网络识别
+- [x] 规则解释与无依据拒答（覆盖同相放大器、74HC138 驱动 LED 两个示例）
+- [x] 3 个可运行测试用例（真实走解析 → 建图 → 解释）
+- [x] 网页原理图讲解模板 `templates/gate-template.html`（静态电路图 + 分区/器件/芯片/结构解释，默认不显示仿真）
+- [x] 三套仿真后端资料入仓：CircuitJS 网页仿真、Multisim、Proteus
 - [x] GitHub 仓库、自动上传脚本与 CI
-- [x] 门电路测试样例网表入库（非门反馈偏置）
-- [x] 三套仿真后端入仓：CircuitJS 网页仿真、Multisim、Proteus
-- [ ] 解析器（`.eprj3` / 网表导入）
-- [ ] 图元—引脚—网络映射与图结构
-- [ ] 解释面板 + 图元联动
+- [ ] `.eprj3` 工程解析与导入嘉立创工程
+- [ ] 图元点击联动解释面板
+- [ ] 全流程自动化（原理图 → PCB → 实物）
 - [ ] 演示视频与最终提交
 
 ## 快速开始
@@ -22,31 +27,21 @@
 # 1. 环境自检
 python --version
 
-# 2. 运行测试（当前为框架自检，接入真实解析器后替换 fake_explain）
+# 2. 运行测试（真实解析、建图与解释流程）
 python tests/run_tests.py
 ```
 
 预期输出：3 个用例全部 `PASS`，拒答用例 `1/1`，退出码 0。
 
-## 仓库与自动上传
+网页原理图讲解页直接用浏览器打开 `templates/gate-template.html` 即可查看。
 
-- 仓库：<https://github.com/KNUCLEUS/jlc_eda_ai>
-- **首次配置（只需一次）**：保存 PAT 到 Windows 凭据管理器，之后不再要求登录：
+## 网页原理图讲解模板
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\set-token.ps1
-```
+`templates/gate-template.html` 是项目讨论阶段确定的静态讲解页模板，数据集中在页面内的 `CIRCUIT` 对象，覆盖标题、需求、区域划分、器件、端口、导线、分区解释、芯片说明、逻辑结构分析、真值表与引脚分配。
 
-> PAT 权限：Fine-grained 选本仓库 + `Contents: Read and write`、`Workflows: Read and write`、`Metadata: Read`；或 Classic 勾 `repo`、`workflow`。
-
-- 一键上传（`git push` 被网络阻断时，走 GitHub API 上传整个目录）：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
-```
-
-> 凭据来自 Windows 凭据管理器（`git credential`）或环境变量 `GITHUB_TOKEN`（PAT），脚本不会在文件里保存 Token；上传同时会更新仓库 description（含比赛话题）与 topics。
-> 仓库已配置 GitHub Actions（`.github/workflows/ci.yml`），每次 push 自动运行 `python tests/run_tests.py`。
+- 默认只渲染**电路图 + 右侧解释**，不显示仿真区。
+- 只有用户明确要求看仿真时，才在 `CIRCUIT` 中补充 `sim` 配置并接入 CircuitJS；没有 `sim` 字段时仿真框自动隐藏。
+- 模板与 CircuitJS 的配合方式及数据结构见 `docs/08-工作流程与约束.md`、`docs/09-数据模型与映射算法.md`。
 
 ## 目录结构
 
@@ -56,11 +51,12 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 ├─ LICENSE                   # LGPL-2.1
 ├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明、仿真后端手册
 ├─ sim_backend/              # 仿真后端：CircuitJS 网页端、multisimforge、proteus
+├─ templates/                # 网页原理图讲解模板
 ├─ src/                      # 源码：parser / graph / explain / web / api
-├─ data/                     # RAG 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
+├─ data/                     # 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
 ├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
 ├─ examples/                 # 示例网表
-├─ submissions/               # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
+├─ submissions/              # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
 ├─ demo/                     # 演示视频、截图
 ├─ scripts/                  # setup / run / check 脚本
 ├─ 参赛材料/                  # 提交清单、报名信息
@@ -77,7 +73,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 
 ## 项目边界
 
-首期主体仍为**只读解析与交互解释**；仿真能力作为可插拔后端单列，默认使用 CircuitJS 网页仿真，按需调用本地 Multisim 或 Proteus，不影响主解析与讲解流程。
+整体目标是 **从仿真到实物的全流程 Agent**：以网页原理图讲解为入口，按需接入 CircuitJS、Multisim 或 Proteus 仿真，再进入嘉立创 EDA 原理图、PCB 与实物复现。当前版本先完成示例网表的解析、建图、规则解释和网页讲解模板；仿真默认不启用，用户明确要求时才接入。
 
 ## 文档
 
@@ -93,6 +89,7 @@ powershell -ExecutionPolicy Bypass -File scripts\publish.ps1
 - [工作日志](docs/10-工作日志.md)
 - [Multisim 仿真后端使用手册](docs/11-Multisim仿真后端使用手册.md)
 - [Proteus 仿真后端使用手册](docs/12-Proteus仿真后端使用手册.md)
+- [Agent 进度与对外使用说明](docs/13-Agent进度与对外使用说明.md)
 - [仿真后端总览](sim_backend/README.md)
 
 ## 许可证

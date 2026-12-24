@@ -16,7 +16,7 @@ Multisim 使用本地 Python 包 `multisimforge` 直接生成 `.ms14` 工程并�
 
 ```powershell
 $root = (Resolve-Path .\sim_backend\multisimforge).Path
-$py = 'C:\Users\KUNCLEUS\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+$py = '$env:USERPROFILE\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
 $env:PYTHONPATH = $root
 $env:MULTISIMFORGE_PYTHON32 = "$env:LOCALAPPDATA\MultisimForge\python32\python.exe"
 & $py -m multisimforge --help
@@ -39,7 +39,7 @@ Proteus 后端通过 `vendor/` 下的 `proteus_automatic_api` 直接生成 `.pds
 
 ```powershell
 $env:PROTEUS_HOME = 'C:\Proteus 8 Professional'
-$py = 'C:\Users\KUNCLEUS\Desktop\works\eda\.venv-proteus\Scripts\python.exe'
+$py = '$env:USERPROFILE\Desktop\works\eda\.venv-proteus\Scripts\python.exe'
 & $py .\sim_backend\proteus\scripts\build_full.py
 ```
 

@@ -4,7 +4,7 @@
 from PIL import Image
 import numpy as np, os, glob
 
-SRC = r'C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim'
+SRC = os.environ.get('RC_SCOPE_DIR', os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(SRC, 'white')
 os.makedirs(OUT, exist_ok=True)
 

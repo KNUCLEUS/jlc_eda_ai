@@ -14,13 +14,13 @@
 | 器件库 | `C:\Proteus 8 Professional\DATA\LIBRARY` |
 | 图纸模板 | `C:\Proteus 8 Professional\DATA\TEMPLATES\`（`111.DTF`、`simism123.DTF` 为无标题栏模板；`DEFAULT.DTF`、`Landscape A0.DTF`…） |
 | 空白模板工程 | `C:\Proteus 8 Professional\DATA\SAMPLES\Graph Based Simulation\Rescap.pdsprj` |
-| API 库（vendored） | `C:\Users\KUNCLEUS\Desktop\works\eda\dual_mcu\vendor` |
-| 专用 Python | `C:\Users\KUNCLEUS\Desktop\works\eda\.venv-proteus\Scripts\python.exe` |
+| API 库（vendored） | `$env:USERPROFILE\Desktop\works\eda\dual_mcu\vendor` |
+| 专用 Python | `$env:USERPROFILE\Desktop\works\eda\.venv-proteus\Scripts\python.exe` |
 | 整机生成器（成品） | `...\eda\dice\build_full.py` |
 | 单方向验证生成器 | `...\eda\dice\build_main4.py` |
 | 仿真可行性检查 | `...\eda\dice\traffic_err.py`（启动 PDS 跑仿真，检测错误对话框） |
 | 纸张大小 | `...\eda\dice\paper.py` |
-| 最终电路 | `C:\Users\KUNCLEUS\Desktop\交通灯_验证\OK6_红绿灯修正.pdsprj`（61 元件） |
+| 最终电路 | `$env:USERPROFILE\Desktop\交通灯_验证\OK6_红绿灯修正.pdsprj`（61 元件） |
 | 标签拉开版 | `...\交通灯_验证\OK7_标签拉开.pdsprj` |
 
 ---
@@ -29,7 +29,7 @@
 
 ```python
 import sys, pathlib
-sys.path.insert(0, r"C:\Users\KUNCLEUS\Desktop\works\eda\dual_mcu\vendor")
+sys.path.insert(0, r"$env:USERPROFILE\Desktop\works\eda\dual_mcu\vendor")
 import device_library
 REAL = pathlib.Path(r"C:\Proteus 8 Professional\DATA\LIBRARY")
 device_library.LIBRARY_ROOT = REAL                      # 必须指向真实器件库

@@ -9,13 +9,13 @@
 - 空白模板：`samples\Rescap.pdsprj`，对应安装目录的 `DATA\SAMPLES\Graph Based Simulation\Rescap.pdsprj`。
 - 无标题栏模板：`templates\111.DTF`、`templates\simism123.DTF`。
 - 运行库：`vendor\`，通过 `sys.path` 引入，无需安装为系统包。
-- 专用 Python：`C:\Users\KUNCLEUS\Desktop\works\eda\.venv-proteus\Scripts\python.exe`。
+- 专用 Python：`$env:USERPROFILE\Desktop\works\eda\.venv-proteus\Scripts\python.exe`。
 
 ## 运行
 
 ```powershell
 $env:PROTEUS_HOME = 'C:\Proteus 8 Professional'
-$py = 'C:\Users\KUNCLEUS\Desktop\works\eda\.venv-proteus\Scripts\python.exe'
+$py = '$env:USERPROFILE\Desktop\works\eda\.venv-proteus\Scripts\python.exe'
 & $py .\sim_backend\proteus\scripts\build_full.py
 & $py .\sim_backend\proteus\scripts\traffic_err.py .\sim_backend\proteus\scripts\build\traffic_spaced.pdsprj .\sim_backend\proteus\scripts\build\traffic_err.png
 ```

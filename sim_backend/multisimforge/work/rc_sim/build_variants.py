@@ -3,7 +3,7 @@
 import json, copy, os
 from multisimforge import builder, check
 
-BASE = r'C:\Users\KUNCLEUS\Documents\deepseek-harness\default-workspace\multisimforge\work\rc_sim'
+BASE = os.environ.get('MULTISIMFORGE_RC_DIR', os.path.dirname(os.path.abspath(__file__)))
 base = json.load(open(os.path.join(BASE, 'spec_rc1000p.json'), encoding='utf-8'))
 
 
