@@ -4,7 +4,7 @@
 
 目标是把 **需求 → 网页原理图讲解 → 电路仿真 → 嘉立创 EDA 原理图 → PCB → 实物** 的硬件开发流程，沉淀成一套可复用的 AI Agent 工作流。
 
-当前仓库先交付可运行的第一阶段：示例网表解析、`.eprj3` 工程只读解析、图结构、规则解释与拒答，以及网页原理图讲解模板；后续继续补图元联动、仿真后端联动与嘉立创原理图/PCB 流程。
+当前仓库可运行的部分：示例网表解析、`.eprj3` 工程只读解析、图结构、规则解释与拒答、统一 CLI，以及网页原理图讲解模板；后续补 RAG/模型生成、`.epcb2` 数据解析与更多拓扑。交互式 Web 联动当前不做，仿真后端与嘉立创原理图/PCB 按文档流程单独取用。
 
 ## 流程：四步，每一步都能单独取用
 
@@ -18,7 +18,7 @@
 | ② 仿真（三选一） | 只想跑仿真：CircuitJS 网页 / Multisim（`sim_backend/multisimforge`）/ Proteus（`sim_backend/proteus`），按需选一个 | `sim_backend/`、`docs/11`、`docs/12` |
 | ③ 嘉立创EDA 原理图 | 用 `easyeda-cli` 按工作流绘制/复核原理图 | `docs/08`、`docs/09` |
 | ④ PCB | 原理图 → PCB、DRC、覆铜（数字钟录屏实测：DRC 0） | `docs/10` |
-| 支撑：`.eprj3` 解析 | 只要解析：`py -3 -m src.parser.eprj3 "工程目录"` → 组件/引脚/网络 | `src/parser/eprj3.py` |
+| 支撑：解析与解释 | 解析：`py -3 -m src.cli parse "工程或网表"`；解释：`py -3 -m src.cli explain "工程或网表"` | `src/cli.py` |
 
 > **不用跑完整链路**：每一步都可以单独拿出来用；整条链路只是把它们串起来。
 
@@ -32,7 +32,7 @@
 - [x] 网页原理图讲解模板 `templates/gate-template.html`（静态电路图 + 分区/器件/芯片/结构解释，默认不显示仿真）
 - [x] 三套仿真后端资料入仓：CircuitJS 网页仿真、Multisim、Proteus
 - [x] GitHub 仓库、自动上传脚本与 CI
-- [x] `.eprj3` 工程解析（只读：组件/引脚/网络、跨页合并、电源/网络标签，`src/parser/eprj3.py`）
+- [x] `.eprj3` 工程解析（只读：组件/引脚/网络、跨页合并、多部件聚合、`value/footprint`、T 接、电源/网络标签）
 - [x] 边界确认：交互 Web 联动不做，按需求只保留静态讲解模板 + 仿真区
 - [ ] 全流程一键自动化（当前为 CLI 半自动流程，已录屏跑通仿真 → 原理图 → PCB）
 - [x] 演示视频已录制（覆盖仿真→原理图→PCB 全流程，待补社交平台链接）
@@ -45,22 +45,24 @@ python --version
 
 # 2. 运行测试（真实解析、建图与解释流程）
 python tests/run_tests.py
+python tests/test_eprj3.py
+python tests/test_explain.py
 ```
 
-预期输出：3 个用例全部 `PASS`，拒答用例 `1/1`，退出码 0。
+预期输出：`run_tests.py` 3 个用例全部 `PASS`，拒答用例 `1/1`；`.eprj3` 与解释层单测全部 `OK`，退出码 0。
 
 ```powershell
-# 解析一个嘉立创EDA专业版工程（.eprj3 文件或工程目录，只读）
-python -m src.parser.eprj3 "C:\path\to\your-project"
+# 解析 .eprj3 工程或 .net 网表，输出 JSON
+python -m src.cli parse "工程目录或网表路径"
 
-# eprj3 解析回归测试（真实工程夹具）
-python tests/test_eprj3.py
+# 解析并解释
+python -m src.cli explain examples\netlists\non-inverting-amp.net
 ```
 
 网页原理图讲解页直接用浏览器打开 `templates/gate-template.html` 即可查看。
 
 > Windows 上若 `python` 是 Microsoft Store 占位程序（报 exit 9009），把命令换成 `py -3`（如 `py -3 tests\run_tests.py`）。
-> 仿真区使用仓库自带的本地 CircuitJS 资源 `lib/circuitjs/`，打开模板即可加载，不需要联网；若浏览器限制本地文件，可在仓库根目录运行 `py -3 -m http.server 8000`，再访问 `http://localhost:8000/templates/gate-template.html`。
+> 仿真区使用仓库自带的本地 CircuitJS 资源 `lib/circuitjs/`，只有配置 `CIRCUIT.sim` 时才会加载，不需要联网；若浏览器限制本地文件，可在仓库根目录运行 `py -3 -m http.server 8000`，再访问 `http://localhost:8000/templates/gate-template.html`。
 
 ## 给别人用：先拉取，再使用
 
@@ -74,16 +76,17 @@ cd jlc_eda_ai
 # 以后每次使用前：更新到最新
 git pull
 
-# 自检（3/3 PASS + 7 项 OK）
+# 自检（3/3 PASS + 12 项 .eprj3 回归 + 3 项解释层单测）
 py -3 tests\run_tests.py
 py -3 tests\test_eprj3.py
+py -3 tests\test_explain.py
 ```
 
 拉下来之后，按需**单独使用任意一步**（不必跑完整链路）：
 
-- 讲解 → 浏览器打开 `templates/gate-template.html`（静态讲解 + 本地仿真区）；
+- 讲解 → 浏览器打开 `templates/gate-template.html`（默认静态讲解；配置 `CIRCUIT.sim` 后显示本地仿真区）；
 - 仿真 → `sim_backend/` 三选一（CircuitJS / Multisim / Proteus）；
-- 解析 → `py -3 -m src.parser.eprj3 "你的工程目录"`（`.eprj3` → 组件/引脚/网络）；
+- 解析/解释 → `py -3 -m src.cli parse|explain "你的工程目录或网表"`；
 - 原理图 / PCB → 按 `docs/08`~`docs/10` 的工作流。
 
 没有第三方 Python 依赖（只用标准库）；Multisim/Proteus 后端是可选的，需要本机装有对应软件，见 `docs/11`、`docs/12`。
@@ -92,8 +95,8 @@ py -3 tests\test_eprj3.py
 
 `templates/gate-template.html` 是项目讨论阶段确定的静态讲解页模板，数据集中在页面内的 `CIRCUIT` 对象，覆盖标题、需求、区域划分、器件、端口、导线、分区解释、芯片说明、逻辑结构分析、真值表与引脚分配。
 
-- 默认只渲染**电路图 + 右侧解释**，不显示仿真区。
-- 只有用户明确要求看仿真时，才在 `CIRCUIT` 中补充 `sim` 配置并接入 CircuitJS；没有 `sim` 字段时仿真框自动隐藏。
+- 默认只渲染**电路图 + 右侧解释**，不显示仿真区、波形窗、`analysis.wave` 和 `analysis.simWatch`。
+- 只有用户明确要求看仿真时，才在 `CIRCUIT` 中补充 `sim` 配置并接入 CircuitJS；没有 `sim` 字段时相关仿真界面全部隐藏。
 - 模板与 CircuitJS 的配合方式及数据结构见 `docs/08-工作流程与约束.md`、`docs/09-数据模型与映射算法.md`。
 
 ## 目录结构
@@ -106,9 +109,9 @@ py -3 tests\test_eprj3.py
 ├─ sim_backend/              # 仿真后端：CircuitJS 网页端、multisimforge、proteus
 ├─ lib/circuitjs/            # 本地 CircuitJS 资源（模板仿真区用；第三方，见其 README）
 ├─ templates/                # 网页原理图讲解模板
-├─ src/                      # 源码：parser / graph / explain / web / api
+├─ src/                      # 源码：parser / graph / explain / cli / web / api
 ├─ data/                     # 知识库：数模电芯片摘要（datasheets/）+ 课程框架（textbooks/）
-├─ tests/                    # 3 个测试用例 + 人工标注 + 运行脚本
+├─ tests/                    # 3 个用例 + 人工标注 + .eprj3/解释层单测
 ├─ examples/                 # 示例网表
 ├─ submissions/              # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
 ├─ demo/                     # 演示视频、截图
@@ -127,7 +130,7 @@ py -3 tests\test_eprj3.py
 
 ## 项目边界
 
-整体目标是 **从仿真到实物的全流程 Agent**：以网页原理图讲解为入口，按需接入 CircuitJS、Multisim 或 Proteus 仿真，再进入嘉立创 EDA 原理图、PCB 与实物复现。当前版本先完成示例网表的解析、建图、规则解释和网页讲解模板；仿真默认不启用，用户明确要求时才接入。
+整体目标是 **从仿真到实物的全流程 Agent**：以网页原理图讲解为入口，按需接入 CircuitJS、Multisim 或 Proteus 仿真，再进入嘉立创 EDA 原理图、PCB 与实物复现。当前版本可对示例 `.net` 与 `.eprj3` 工程做只读解析、建图和规则解释，并提供静态网页讲解模板与统一 CLI；仿真默认不启用，用户明确要求时才接入。
 
 ## 文档
 

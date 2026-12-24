@@ -3,19 +3,24 @@
 ## 运行
 
 ```powershell
-python tests/run_tests.py
+py -3 tests\run_tests.py
+py -3 tests\test_eprj3.py
+py -3 tests\test_explain.py
 ```
 
-## 用例结构
+## 目录结构
 
 ```
 tests/
-├─ cases/<id>/case.json      # 输入与元信息
-├─ expected/<id>.json        # 人工标注标准答案
-└─ run_tests.py              # 运行器（当前为框架自检）
+├─ cases/<id>/case.json        # 示例网表用例输入与元信息
+├─ expected/<id>.json          # 人工标注标准答案
+├─ fixtures/eprj3/             # 真实 .eprj3 工程夹具
+├─ run_tests.py                # 示例网表解析 → 建图 → 解释 → 对比标注
+├─ test_eprj3.py               # .eprj3 解析、T 接、多部件聚合、建图测试
+└─ test_explain.py             # 引脚名识别与 74HC138 两种 LED 接法测试
 ```
 
-## 三个用例
+## 三个示例用例
 
 1. `01-non-inverting-amp`：模电同相放大器；
 2. `02-74hc138-decoder`：数电译码器 + LED；
@@ -23,5 +28,4 @@ tests/
 
 ## 说明
 
-当前 `run_tests.py` 使用 `fake_explain()` 返回人工标注，用于验证：
-用例完整性、schema 正确性、拒答用例存在。接入真实解释器后，把 `fake_explain()` 替换为 `src/explain` 的调用即可。
+`run_tests.py` 真实调用 `src/parser/parser.py`、`src/graph/graph.py`、`src/explain/explain.py`，逐项比对模块、元件角色、判断依据和拒答原因，不再使用模拟解释函数。

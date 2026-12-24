@@ -1,7 +1,7 @@
 # 示例
 
 - `netlists/`：供测试用例使用的示例网表；
-- 后续可放入 `.eprj3` 示例工程（只读导入）。
+- `.eprj3` 真实工程夹具放在 `tests/fixtures/eprj3/non-inverting-amp/`，可直接用 `py -3 -m src.cli parse tests\fixtures\eprj3\non-inverting-amp` 验证。
 
 ## 约定
 

@@ -2,4 +2,4 @@
 git status --short
 Write-Host ""
 Write-Host "== 运行测试 =="
-python tests\run_tests.py
+& (Join-Path $PSScriptRoot "run.ps1")

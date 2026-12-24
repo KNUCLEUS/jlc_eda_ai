@@ -68,6 +68,8 @@ def compare_result(expected: dict, result: dict) -> list[str]:
     if expected.get("reject"):
         if result.get("reject") is not True:
             errors.append("期望拒答，但实际未拒答")
+        elif expected.get("reason") and result.get("reason") != expected["reason"]:
+            errors.append(f"拒答原因不一致: 期望 {expected['reason']} 实际 {result.get('reason')}")
         return errors
     if result.get("reject") is True:
         errors.append(f"期望正常解释，但实际拒答: {result.get('reason')}")
@@ -78,10 +80,20 @@ def compare_result(expected: dict, result: dict) -> list[str]:
     got_mods = [m["name"] for m in result.get("modules", [])]
     if exp_mods != got_mods:
         errors.append(f"模块不一致: 期望 {exp_mods} 实际 {got_mods}")
-    exp_comps = {c["ref"]: c["role"] for c in expected.get("components", [])}
-    got_comps = {c["ref"]: c["role"] for c in result.get("components", [])}
-    if exp_comps != got_comps:
-        errors.append(f"元件角色不一致: 期望 {exp_comps} 实际 {got_comps}")
+    exp_comps = {c["ref"]: c for c in expected.get("components", [])}
+    got_comps = {c["ref"]: c for c in result.get("components", [])}
+    exp_roles = {ref: c["role"] for ref, c in exp_comps.items()}
+    got_roles = {ref: c["role"] for ref, c in got_comps.items()}
+    if exp_roles != got_roles:
+        errors.append(f"元件角色不一致: 期望 {exp_roles} 实际 {got_roles}")
+    for ref, exp in exp_comps.items():
+        got = got_comps.get(ref)
+        if got is None:
+            continue
+        if not str(got.get("reason") or "").strip():
+            errors.append(f"元件 {ref} 缺少 reason")
+        elif exp.get("reason") and got.get("reason") != exp["reason"]:
+            errors.append(f"元件 {ref} 依据不一致: 期望 {exp['reason']} 实际 {got.get('reason')}")
     return errors
 
 

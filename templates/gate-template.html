@@ -423,7 +423,7 @@ function render(){
     });
   }
 
-  if(A.simWatch){
+  if(CIRCUIT.sim&&A.simWatch){
     addBlock(A.simWatch.title||"仿真观察要点",sec=>{
       const ul=document.createElement("ul");
       A.simWatch.items.forEach(s=>{const li=document.createElement("li");li.textContent=s;ul.appendChild(li);});

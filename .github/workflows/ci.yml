@@ -22,3 +22,9 @@ jobs:
 
       - name: Run eprj3 parser tests
         run: python tests/test_eprj3.py
+
+      - name: Run explain tests
+        run: python tests/test_explain.py
+
+      - name: Smoke test CLI
+        run: python -m src.cli explain examples/netlists/non-inverting-amp.net > /dev/null

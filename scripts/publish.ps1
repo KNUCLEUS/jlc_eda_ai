@@ -17,7 +17,7 @@ param(
   [string]$Repo = 'KNUCLEUS/jlc_eda_ai',
   [string]$Message = "chore: 自动上传 $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
   [string]$Root,
-  [string]$Description = '面向新手的电路图元定位与交互解释辅助工具（基于嘉立创EDA） #嘉立创EDA AI生态热身赛',
+  [string]$Description = '从仿真到实物的硬件全流程 Agent（嘉立创EDA 原理图/PCB + 仿真后端 + .eprj3 解析） #嘉立创EDA AI生态热身赛',
   [string[]]$Topics = @('easyeda','jlcpcb','eda','ai','schematic','circuit','oshw','education','ai-agent','hardware'),
   [switch]$SkipMeta
 )

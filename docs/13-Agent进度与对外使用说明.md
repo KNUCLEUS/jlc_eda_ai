@@ -2,154 +2,82 @@
 
 ## 一、当前结论
 
-仓库 `https://github.com/KNUCLEUS/jlc_eda_ai` 定位为 **从仿真到实物的硬件全流程 Agent**，覆盖需求 → 网页原理图讲解 → 按需仿真 → 嘉立创 EDA 原理图 → PCB → 实物。当前处于 **示例网表 + `.eprj3` 工程解析、建图、规则解释与拒答、网页原理图讲解模板可运行阶段**，尚未实现图元联动。
+仓库 `https://github.com/KNUCLEUS/jlc_eda_ai` 定位为 **从仿真到实物的硬件全流程 Agent**，覆盖需求 → 网页原理图讲解 → 按需仿真 → 嘉立创 EDA 原理图 → PCB → 实物。当前处于 **示例网表与 `.eprj3` 工程解析、图结构、规则解释与拒答、统一 CLI、静态网页讲解模板可运行阶段**；RAG/模型生成与交互 Web 联动未实现。
 
 已验证状态：
 
-- 测试命令：`python tests/run_tests.py`
-- 测试结果：3/3 PASS，拒答 1/1
-- 当前测试真实执行 `src/parser -> src/graph -> src/explain`：解析示例网表、建图识别网络、按已知拓扑解释并在残缺电路拒答。
+- `py -3 tests/run_tests.py`：3/3 PASS，拒答 1/1
+- `py -3 tests/test_eprj3.py`：12 项 OK
+- `py -3 tests/test_explain.py`：3 项 OK
+- 测试真实执行 `src/parser -> src/graph -> src/explain`，并覆盖 `.eprj3` 夹具与引脚名/自动网络名场景。
 
 ## 二、已经完成的内容
 
 ### 1. 项目文档与验收框架
 
-- 立项申报书：明确从仿真到实物的硬件全流程 Agent 定位。
-- 目标验收表：元件/模块角色准确率 ≥ 90%，无依据拒答率 100%，新手任务完成率 ≥ 80%。
-- 技术方案：parser → graph → explain → web 四层架构。
-- 开发计划：M1 框架已完成，M2 解析器、M3 图结构、M4 解释与拒答、M5 前端联动待完成。
-- 复现说明、评审要点对照、投稿规则与工作日志已入库。
+- 立项申报书与目标验收表：明确全流程定位和三项量化目标；
+- 技术方案、评审要点对照已区分“当前已实现”与“后续规划”；
+- 演示脚本、复现说明、工作日志已按当前实际能力更新。
 
-### 2. 仓库工程与测试骨架
+### 2. 解析层 `src/parser`
 
-- 仓库分支：`main`
-- 已配置 CI 入口、发布脚本、凭据读取规则和 `submissions/` 投稿目录规则。
-- 3 个测试用例：
+- `.net` 文本网表解析：元件、类型、参数、引脚网络；
+- `.eprj3` 工程只读解析：`.esch2` 记录流、组件/引脚/网络、电源符号与网络标签、同名网络跨页合并；
+- 同 Designator 多部件聚合为一个器件，保留 `units[]` 与每单元引脚信息；
+- 提取 `value`（优先 `Value/Name/Comment/Part Value`，回退 `DeviceName`）与 `footprint` 字段；
+- 支持引脚或导线端点落在导线中段的 T 接，交叉导线中点不误连；
+- 器件类型识别修正 `CN*` 连接器、`SW*` 开关等前缀顺序。
 
-| 用例 | 类型 | 输入 | 当前预期 |
-|---|---|---|---|
-| 01-non-inverting-amp | 模拟 | `examples/netlists/non-inverting-amp.net` | 识别运放、反馈电阻、接地电阻、电源地 |
-| 02-74hc138-decoder | 数字 | `examples/netlists/74hc138-decoder.net` | 识别译码器、限流电阻、LED、使能 |
-| 03-unmatched-reject | 拒答 | `examples/netlists/incomplete.net` | 输出 `reject=true` 与人工检查提示 |
+### 3. 图结构 `src/graph`
 
-- 示例网表共 4 个：同相放大器、74HC138 译码器、非门反馈、残缺电路。
+- 已实现 component、net 节点与边，节点 ID 使用 `comp:<ref>`、`net:<net>` 前缀；
+- 识别 VCC/GND/+5V/+3V3/VDD/VSS/AGND/DGND 等电源网络；
+- 支持按网络查元件、按位号查器件、查找两网络之间的电阻。
 
-### 3. 网页原理图讲解模板
+### 4. 解释层 `src/explain`
 
-- `templates/gate-template.html`：静态原理图 + 右侧分区、器件、芯片、逻辑结构、真值表与引脚分配解释。
-- 默认只展示电路图与解释，不显示仿真区；用户明确要求仿真时，才配置 `CIRCUIT.sim` 接入 CircuitJS。
+- 基于 `pin_details[].name` 与连接关系解释，不再依赖固定网络名；
+- 覆盖同相放大器和 74HC138 驱动 LED 两个示例拓扑；
+- 74HC138 支持低电平灌电流和高电平拉电流两种 LED 接法，并给出对应点亮条件；
+- 关键供电/反馈/输出回路缺失时拒答；
+- 规划中：RAG 检索 `data/datasheets`、模型生成、置信度输出。
 
-### 4. 知识库与资料
+### 5. CLI 与网页模板
 
-- 模拟/数字芯片摘要 7 篇：运放通用、LM393、555、74HC138、计数器、D 触发器、逻辑门。
-- 课程框架 5 门：数字电子、模拟电子、电路分析、信号与系统、高频电子。
-- 归档资料包含常用拓扑、被动器件、三极管、开关按键、去耦、上拉、限流电阻、按键消抖等摘要与踩坑清单。
-
-### 5. 仿真后端资料
-
-三套仿真后端入口和边界已入库：
-
-- CircuitJS 网页仿真：默认演示，无需本地仿真软件。
-- Multisim：`sim_backend/multisimforge/`，需按手册配置 Python 与运行时路径。
-- Proteus：`sim_backend/proteus/`，需按手册设置 `PROTEUS_HOME` 并确认器件库路径。
-
-仿真后端属于可选扩展，当前主流程仍以只读解析和解释为边界。
+- 统一 CLI：`py -3 -m src.cli parse|explain <工程或网表>`，支持 `--out` 输出 JSON；
+- `templates/gate-template.html`：默认只显示电路图和右侧解释；未配置 `CIRCUIT.sim` 时，仿真框、波形窗、`analysis.wave` 和 `analysis.simWatch` 全部隐藏；
+- 配置 `CIRCUIT.sim` 后加载本地 `lib/circuitjs/` 仿真与真实采样波形；
+- 当前不做交互式 Web 图元联动与 Web API。
 
 ### 6. 数字钟 EDA 实测记录
 
 录屏工程已完成原理图与 PCB 复核，记录在 `docs/10-工作日志.md`：
 
-- 原理图：43 个器件、67 个 VCC/GND 符号、9 个 NC、88 个网络，原理图 DRC 0。
-- PCB：30 个器件、324 个焊盘、88 个网络、697 段走线、18 个过孔、1 块底层 GND 覆铜，DRC 0。
-- 板框约 99.06 × 99.06 mm。
+- 原理图：43 个器件、67 个 VCC/GND 符号、9 个 NC、88 个网络，原理图 DRC 0；
+- PCB：30 个器件、324 个焊盘、88 个网络、697 段走线、18 个过孔、1 块底层 GND 覆铜，DRC 0；
+- 板框约 99.06 × 99.06 mm；
 - 尚未完成安装孔、装饰丝印、实物打样、程序兼容和上电实测。
 
-## 三、尚未完成的核心能力
+## 三、当前限制
 
-### M2 解析器 `src/parser`
-
-已实现：
-
-- 示例网表 `.net` 解析（元件、类型、参数、引脚网络）。
-- **`.eprj3` 工程只读解析**（`src/parser/eprj3.py`）：解析 `.esch2` 记录流（SYMBOL / SCH_PAGE），提取组件（Designator/DeviceName/多部件引脚）、导线端点并查集、WIRE 的 NET 属性与 `_NETLABEL_` 标签、Global Net Name 电源符号，同名网络跨页合并，输出 `components[] / nets[] / unconnected / stats`；跳过图框 Drawing-Symbol_A4。
-- 回归测试 `tests/test_eprj3.py`（7 项，真实工程夹具 `tests/fixtures/eprj3/non-inverting-amp`）；实测同相放大器解析出 U1/R1/R2 与 IN+/IN-/OUT/VCC/GND 5 个网络。
-
-待实现：
-
-- 提取 BOM、封装明细与图页图形坐标。
-- 解析 `.epcb2`（PCB）、面板、仿真文档。
-- 扩充 `components[] / nets[] / pins[] / labels[]` 输出字段。
-
-### M3 图结构 `src/graph`
-
-已实现 component、pin、net 节点与边，电源网络识别，按网络查元件与查电阻连接。
-
-待实现：
-
-- 任意元件 BFS 支路查询。
-- 按连通性和功能标签做模块聚类，输出 `graph.json`。
-
-### M4 解释层 `src/explain`
-
-已实现规则解释与拒答，覆盖同相放大器、74HC138 驱动 LED 两个示例拓扑；`tests/run_tests.py` 已调用真实解释器。
-
-待实现：
-
-- 检索 `data/datasheets` 与拓扑知识库，接入模型生成。
-- 解释 schema 增加置信度与更多拓扑模板。
-
-### M5 前端与 API `src/web`、`src/api`
-
-待实现：
-
-- 左侧只读原理图渲染，右侧解释卡片。
-- 点击元件联动高亮，点击卡片回定位图元。
-- 提供 `/parse`、`/graph/{id}`、`/explain`、`/health` 接口。
-- 录制演示视频，覆盖正常解释、残缺拒答、测试通过和异常处理。
+- 解释层只覆盖两个示例拓扑，其他电路会拒答或需要新增规则；
+- `.eprj3` 尚未解析 `.epcb2`（PCB）、图页图形坐标与 BOM 表格；
+- 图结构尚未实现任意支路 BFS 与模块聚类；
+- 没有接入 RAG/模型，没有交互 Web 联动；
+- 演示视频仓库内文件/平台链接尚未补充。
 
 ## 四、别人现在可以怎样使用
-
-**每一步都可以单独取用**（不必跑完整链路）：网页原理图讲解模板可单独打开；仿真三选一（CircuitJS / Multisim / Proteus）可按需只用一个；嘉立创原理图与 PCB 按 `docs/08`~`docs/10` 的流程单独使用；`.eprj3` 解析可单独用 `py -3 -m src.parser.eprj3 "工程目录"`。
-
-当前可以复现示例网表的解析、建图和规则解释，并查看资料：
 
 ```powershell
 git clone https://github.com/KNUCLEUS/jlc_eda_ai.git
 cd jlc_eda_ai
-python tests/run_tests.py
+
+py -3 tests\run_tests.py
+py -3 tests\test_eprj3.py
+py -3 tests\test_explain.py
+
+py -3 -m src.cli parse "工程目录或 .net"
+py -3 -m src.cli explain examples\netlists\non-inverting-amp.net
 ```
 
-可查看：
-
-- `docs/`：立项书、验收表、技术方案、复现说明、工作日志。
-- `examples/netlists/`：示例网表。
-- `data/`：芯片摘要、教材框架和拓扑资料。
-- `sim_backend/`：三套仿真后端入口与使用边界。
-
-当前不能实现：
-
-- 上传 `.eprj3` 工程后自动生成元件和模块解释。
-- 点击原理图图元联动右侧解释。
-- 自动生成 PCB、自动布线或保证实物可生产。
-- 对示例之外的一般电路输出可靠解释并通过准确率验收。
-
-## 五、要让别人真正可用，建议补齐顺序
-
-1. **先做解析器**：让 01、02 两个示例网表真实解析出元件、引脚和网络，输出结构化 JSON。
-2. **再做图结构**：把网表转成节点边表，支持支路查询和电源识别。
-3. **再接解释层**：绑定知识库，输出角色、依据、流向和置信度；无依据时拒答。
-4. **替换测试骨架**：`fake_explain()` 改为调用真实解释器，测试结果要反映真实解析和解释质量。
-5. **最后做前端联动**：只读渲染、高亮定位、解释卡片，形成可演示 Web 页面。
-6. **补演示视频与验收记录**：展示正常电路、残缺拒答、测试通过、异常处理和已知限制。
-
-## 六、对外发布前检查清单
-
-- [ ] GitHub 仓库公开可访问。
-- [ ] 中文 README 写清项目背景、安装步骤、运行命令、预期输出和目录结构。
-- [ ] 3 个测试用例可真实运行，不再依赖 `fake_explain()`。
-- [ ] 提供示例输入网表、解析 JSON、解释结果和截图。
-- [ ] 演示视频包含：导入示例、正常解释、拒答案例、测试通过、异常处理。
-- [ ] 写明使用的模型厂商、模型名称版本、样例输入、预期结果和运行命令。
-- [ ] 记录准确率、拒答率、新手任务完成率等验收数据。
-- [ ] 清理本机用户名、路径、凭据、个人库 ID 和未公开工程信息。
-- [ ] 说明项目边界：只读解析与解释，不含自动画板、自动布线和实物打样承诺。
+网页模板直接用浏览器打开 `templates/gate-template.html`；仿真后端见 `sim_backend/README.md`、`docs/11`、`docs/12`。

@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import json
 import math
-import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -114,6 +113,18 @@ def _point_seg_dist(px, py, x1, y1, x2, y2):
     return math.hypot(px - (x1 + t * dx), py - (y1 + t * dy))
 
 
+def _attach_points_to_segments(segments, uf, point_coords, connected_points):
+    for s in segments:
+        min_x, max_x = sorted((s["x1"], s["x2"]))
+        min_y, max_y = sorted((s["y1"], s["y2"]))
+        for key, (px, py) in point_coords.items():
+            if px < min_x - EPS or px > max_x + EPS or py < min_y - EPS or py > max_y + EPS:
+                continue
+            if _point_seg_dist(px, py, s["x1"], s["y1"], s["x2"], s["y2"]) < EPS:
+                uf.union(key, s["a"])
+                connected_points.add(key)
+
+
 class _UnionFind:
     def __init__(self):
         self.parent = {}
@@ -196,6 +207,10 @@ def classify_type(device_name, symbol_title, ref):
     if "CRYSTAL" in text or "晶振" in text:
         return "CRYSTAL"
     r = (ref or "").upper()
+    if r.startswith(("CN", "J", "P")):
+        return "J"
+    if r.startswith(("SW", "KEY", "K")):
+        return "SW"
     if r.startswith("R"):
         return "R"
     if r.startswith("C"):
@@ -206,9 +221,7 @@ def classify_type(device_name, symbol_title, ref):
         return "Q"
     if r.startswith("U"):
         return "U"
-    if r.startswith(("J", "P", "CN")):
-        return "J"
-    if r.startswith(("SW", "S", "KEY", "K")):
+    if r.startswith("S"):
         return "SW"
     if r.startswith(("Y", "X")):
         return "CRYSTAL"
@@ -240,8 +253,7 @@ def parse_schematic(path):
             attrs_by_parent[body.get("parentId")].append((head, body))
 
     components = []
-    pin_points = []  # (comp, pin, key)
-    power_nodes = []  # (key, net)
+    power_nodes = []  # (key, net, x, y)
     for head, body in recs:
         if head.get("type") != "COMPONENT":
             continue
@@ -283,17 +295,23 @@ def parse_schematic(path):
                     "net": None,
                 }
             )
-            pin_points.append((ref, p["num"], _key(px, py)))
 
+        value_text = attrs.get("Value") or attrs.get("Name") or attrs.get("Comment") or attrs.get("Part Value")
+        value_text = str(value_text).strip() if value_text is not None else ""
+        footprint = body.get("attrs", {}).get("FootprintName") or attrs.get("Footprint") or ""
+        footprint = str(footprint).strip()
+        if footprint.lower() in {"none", "null"}:
+            footprint = ""
         global_net = attrs.get("Global Net Name")
         comp = {
             "uid": cid,
             "ref": ref,
+            "part_id": part_id,
             "type": classify_type(device_name, sym["title"], ref),
-            "value": device_name or sym["title"] or "",
+            "value": value_text or device_name or sym["title"] or "",
             "device": device_name,
             "symbol": sym["title"],
-            "footprint": body.get("attrs", {}).get("FootprintName") or "",
+            "footprint": footprint,
             "x": _round(x),
             "y": _round(y),
             "rotation": rot,
@@ -303,7 +321,7 @@ def parse_schematic(path):
         if global_net:
             comp["type"] = "POWER"
             comp["power_net"] = str(global_net)
-            power_nodes.append((_key(x, y), str(global_net)))
+            power_nodes.append((_key(x, y), str(global_net), x, y))
         components.append(comp)
 
     # --- 导线 -------------------------------------------------------------
@@ -339,6 +357,28 @@ def parse_schematic(path):
                     wire_nets.append((s["wire"], str(val)))
                     break
 
+    # --- 连接点与 T 接 -----------------------------------------------------
+    point_coords = {}
+    for s in segments:
+        point_coords.setdefault(s["a"], (_num(s["x1"]), _num(s["y1"])))
+        point_coords.setdefault(s["c"], (_num(s["x2"]), _num(s["y2"])))
+    for comp in components:
+        for pd in comp["pin_details"]:
+            point_coords.setdefault(_key(pd["x"], pd["y"]), (_num(pd["x"]), _num(pd["y"])))
+    for k, net, x, y in power_nodes:
+        point_coords.setdefault(k, (_num(x), _num(y)))
+
+    connected_points = set()
+    for s in segments:
+        connected_points.add(s["a"])
+        connected_points.add(s["c"])
+    for k, net, x, y in power_nodes:
+        connected_points.add(k)
+    _attach_points_to_segments(segments, uf, point_coords, connected_points)
+
+    for k, net, x, y in power_nodes:
+        uf.union(k, f"net:{net}")
+
     # 同名网络合并
     name_roots = defaultdict(list)
     for wire, net in wire_nets:
@@ -349,18 +389,6 @@ def parse_schematic(path):
     for net, roots in name_roots.items():
         for r in roots[1:]:
             uf.union(roots[0], r)
-
-    # --- 引脚连接 ---------------------------------------------------------
-    endpoint_keys = set()
-    for s in segments:
-        endpoint_keys.add(s["a"])
-        endpoint_keys.add(s["c"])
-
-    # 同一坐标的引脚天然同键（同一网络），无需额外 union。
-    connected_points = set(endpoint_keys)
-    for k, net in power_nodes:
-        uf.union(k, f"net:{net}")
-        connected_points.add(k)
 
     # --- 给根节点命名 -----------------------------------------------------
     root_name = {}
@@ -377,15 +405,11 @@ def parse_schematic(path):
         segs = [s for s in segments if s["wire"] in {w for w, n in wire_nets if n == net}]
         if segs:
             _name_root(uf.find(segs[0]["a"]), net)
-    for k, net in power_nodes:
+    for k, net, x, y in power_nodes:
         _name_root(uf.find(k), net)
         _name_root(uf.find(f"net:{net}"), net)
 
     auto_index = 0
-    comp_by_ref = {}
-    for c in components:
-        comp_by_ref.setdefault(c["ref"], []).append(c)
-
     nets = defaultdict(list)
     unconnected = []
     for comp in components:
@@ -462,24 +486,63 @@ def parse_eprj3(path) -> dict:
         parsed["title"] = title or sf.stem
         sheets.append(parsed)
 
-    # 项目级合并（同名网络跨页合并）
-    components = []
+    # 项目级合并（同名网络跨页合并，同 Designator 多部件聚合为一个器件）
+    merged = {}
+    order = []
     nets = defaultdict(list)
     unconnected = []
-    seen_refs = set()
     for sheet in sheets:
         for c in sheet["components"]:
             if c["type"] == "POWER":
                 continue
-            # 每个 COMPONENT 记录是一个独立图元（多部件运放各占一条，共用 Designator）
-            uid = c.get("uid") or (c["ref"], c.get("x"), c.get("y"))
-            if uid in seen_refs:
-                continue
-            seen_refs.add(uid)
-            components.append(c)
+            ref = c["ref"]
+            if ref not in merged:
+                merged[ref] = {
+                    **c,
+                    "pins": [],
+                    "pin_details": [],
+                    "units": [],
+                }
+                order.append(ref)
+            target = merged[ref]
+            unit_index = len(target["units"]) + 1
+            target["units"].append(
+                {
+                    "uid": c.get("uid"),
+                    "part_id": c.get("part_id") or "",
+                    "symbol": c.get("symbol") or "",
+                    "x": c.get("x"),
+                    "y": c.get("y"),
+                    "rotation": c.get("rotation"),
+                    "pins": list(c.get("pins", [])),
+                    "pin_details": c.get("pin_details", []),
+                }
+            )
+            existing = {(pd.get("num"), pd.get("name")): pd for pd in target["pin_details"]}
+            for pd in c.get("pin_details", []):
+                item = dict(pd)
+                item["unit"] = unit_index
+                key = (item.get("num"), item.get("name"))
+                if key in existing:
+                    old = existing[key]
+                    if old.get("net") is None and item.get("net") is not None:
+                        old["net"] = item["net"]
+                    elif old.get("net") is not None and item.get("net") is not None and old["net"] != item["net"]:
+                        target.setdefault("pin_conflicts", []).append(
+                            {"pin": item.get("num"), "name": item.get("name"), "nets": [old["net"], item["net"]]}
+                        )
+                    continue
+                target["pin_details"].append(item)
+                existing[key] = item
         for net, members in sheet["nets"].items():
             nets[net].extend(members)
         unconnected.extend(sheet["unconnected"])
+
+    components = []
+    for ref in order:
+        comp = merged[ref]
+        comp["pins"] = [pd.get("net") for pd in comp["pin_details"]]
+        components.append(comp)
 
     return {
         "source": str(project_file),
@@ -495,6 +558,7 @@ def parse_eprj3(path) -> dict:
         "stats": {
             "sheets": len(sheets),
             "components": len(components),
+            "component_units": sum(len(c.get("units", [])) for c in components),
             "nets": len(nets),
             "power_symbols": sum(s["stats"].get("power_symbols", 0) for s in sheets),
             "wires": sum(s["stats"].get("wires", 0) for s in sheets),
@@ -511,6 +575,7 @@ def summarize(data: dict) -> dict:
         "name": data.get("name"),
         "sheets": data["stats"]["sheets"],
         "components": data["stats"]["components"],
+        "component_units": data["stats"].get("component_units", data["stats"]["components"]),
         "nets": data["stats"]["nets"],
         "power_symbols": data["stats"].get("power_symbols", 0),
         "types": dict(types.most_common()),

@@ -1,12 +1,12 @@
 # 仿真后端
 
-本仓库保留三套本地仿真后端。普通网页演示默认走 CircuitJS；需要高精度模拟仿真或时序逻辑仿真时按需调用 Multisim 或 Proteus，三套互不替代。
+本仓库保留三套本地仿真后端。用户未明确要求仿真时不启用；需要网页仿真、模拟仿真或时序逻辑仿真时按需选择 CircuitJS、Multisim 或 Proteus，三套互不替代。
 
 ## 引擎选择
 
 | 引擎 | 适用场景 | 位置 |
 |---|---|---|
-| CircuitJS 网页仿真 | 网页讲解页默认演示、组合逻辑快速查看波形 | `templates/gate-template.html`、各项目 `web/` 页面 |
+| CircuitJS 网页仿真 | 用户要求网页仿真时加载，组合逻辑快速查看波形 | `templates/gate-template.html`（配置 `CIRCUIT.sim` 后）、各项目 `web/` 页面 |
 | Multisim 14.3 | 模拟电路、RC 暂态、需要真实示波器截图或实验报告 | `sim_backend/multisimforge/` |
 | Proteus 8 Professional | 数字时序、计数器、交通灯、单片机混合仿真 | `sim_backend/proteus/` |
 

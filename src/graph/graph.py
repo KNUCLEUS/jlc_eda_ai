@@ -1,24 +1,32 @@
 from collections import defaultdict
 
-POWER_NETS = {"VCC", "GND", "+5V", "+3V3", "VDD", "VSS"}
+POWER_NETS = {"VCC", "GND", "+5V", "+3V3", "VDD", "VSS", "AGND", "DGND"}
+
+
+def component_node_id(ref):
+    return f"comp:{ref}"
+
+
+def net_node_id(net):
+    return f"net:{net}"
 
 
 def build_graph(components):
     nets = defaultdict(list)
     for comp in components:
         for index, net in enumerate(comp["pins"]):
-            if not net:  # 悬空引脚（.eprj3 解析结果里为 None）不建边
+            if not net:
                 continue
             nets[net].append({"ref": comp["ref"], "pin": index})
     nodes = []
     for comp in components:
-        nodes.append({"id": comp["ref"], "kind": "component", "type": comp["type"]})
+        nodes.append({"id": component_node_id(comp["ref"]), "kind": "component", "ref": comp["ref"], "type": comp["type"]})
     for net in sorted(nets):
-        nodes.append({"id": net, "kind": "net", "power": net in POWER_NETS})
+        nodes.append({"id": net_node_id(net), "kind": "net", "name": net, "power": net in POWER_NETS})
     edges = []
     for net, members in nets.items():
         for member in members:
-            edges.append({"from": member["ref"], "to": net})
+            edges.append({"from": component_node_id(member["ref"]), "to": net_node_id(net)})
     return {
         "nodes": nodes,
         "edges": edges,

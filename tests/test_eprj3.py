@@ -15,7 +15,7 @@ REPO = ROOT.parent
 sys.path.insert(0, str(REPO))
 
 from src.graph.graph import build_graph  # noqa: E402
-from src.parser.eprj3 import parse_eprj3  # noqa: E402
+from src.parser.eprj3 import _UnionFind, _attach_points_to_segments, classify_type, parse_eprj3  # noqa: E402
 
 FIXTURE = ROOT / "fixtures" / "eprj3" / "non-inverting-amp"
 
@@ -69,6 +69,49 @@ class Eprj3ParserTest(unittest.TestCase):
     def test_no_duplicate_component_uid(self):
         uids = [c.get("uid") for c in self.data["components"]]
         self.assertEqual(len(uids), len(set(uids)))
+
+    def test_units_aggregated_by_ref(self):
+        refs = [c["ref"] for c in self.data["components"]]
+        self.assertEqual(len(refs), len(set(refs)))
+        self.assertEqual(self.data["stats"]["component_units"], 3)
+        for comp in self.data["components"]:
+            self.assertEqual(len(comp["units"]), 1)
+            self.assertTrue(comp["value"])
+            self.assertIn("footprint", comp)
+
+    def test_graph_node_ids_are_namespaced(self):
+        graph = build_graph(self.data["components"])
+        component_ids = {n["id"] for n in graph["nodes"] if n["kind"] == "component"}
+        net_ids = {n["id"] for n in graph["nodes"] if n["kind"] == "net"}
+        self.assertIn("comp:U1", component_ids)
+        self.assertIn("net:OUT", net_ids)
+        self.assertFalse(component_ids & net_ids)
+
+    def test_t_junction_point_on_segment(self):
+        uf = _UnionFind()
+        segments = [{"a": "0,0", "c": "10,0", "x1": 0.0, "y1": 0.0, "x2": 10.0, "y2": 0.0}]
+        points = {"0,0": (0.0, 0.0), "10,0": (10.0, 0.0), "5,0": (5.0, 0.0)}
+        connected = set()
+        _attach_points_to_segments(segments, uf, points, connected)
+        self.assertEqual(uf.find("5,0"), uf.find("0,0"))
+        self.assertIn("5,0", connected)
+
+    def test_crossing_interiors_not_connected(self):
+        uf = _UnionFind()
+        segments = [
+            {"a": "0,0", "c": "10,0", "x1": 0.0, "y1": 0.0, "x2": 10.0, "y2": 0.0},
+            {"a": "5,-5", "c": "5,5", "x1": 5.0, "y1": -5.0, "x2": 5.0, "y2": 5.0},
+        ]
+        points = {"0,0": (0.0, 0.0), "10,0": (10.0, 0.0), "5,-5": (5.0, -5.0), "5,5": (5.0, 5.0)}
+        connected = set()
+        _attach_points_to_segments(segments, uf, points, connected)
+        self.assertNotEqual(uf.find("0,0"), uf.find("5,-5"))
+
+    def test_classify_type_prefix_order(self):
+        self.assertEqual(classify_type("", "", "CN1"), "J")
+        self.assertEqual(classify_type("", "", "SW1"), "SW")
+        self.assertEqual(classify_type("", "", "C1"), "C")
+        self.assertEqual(classify_type("LED", "", "D1"), "LED")
 
 
 if __name__ == "__main__":

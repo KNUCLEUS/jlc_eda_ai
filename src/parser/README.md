@@ -11,27 +11,27 @@
   - 组件：Designator、DeviceName、Symbol、坐标/旋转、多部件引脚（partId）
   - 引脚：Pin Number / Pin Name，绝对坐标 = 旋转 + 原点
   - 连接：LINE 端点并查集、WIRE 的 NET 属性、`_NETLABEL_` 网络标签、Global Net Name 电源符号
+  - 支持引脚或导线端点落在导线中段的 T 接；交叉导线中点不误连
   - 同名网络跨导线/跨图页合并；无网络名的连通组自动命名 `$N<n>`
   - 跳过图框/标题栏（Drawing-Symbol_A4）
-- [x] 输出：`components[{ref,type,value,pins,pin_details,pin_details[].net}]`、`nets{net:[{ref,pin,name}]}`、`unconnected`、`stats`
-- [x] 回归测试：`tests/test_eprj3.py`（7 项，夹具 `tests/fixtures/eprj3/non-inverting-amp`）
+  - 同 Designator 多部件聚合为一个器件，保留 `units[]` 与每单元引脚数据
+  - 提取 `value`（`Value/Name/Comment/Part Value`，回退 `DeviceName`）和 `footprint`
+- [x] 输出：`components[{ref,type,value,footprint,pins,pin_details,units}]`、`nets{net:[{ref,pin,name}]}`、`unconnected`、`stats`
+- [x] 回归测试：`tests/test_eprj3.py`（12 项，夹具 `tests/fixtures/eprj3/non-inverting-amp`）
 
 ## 用法
 
 ```powershell
 # 直接打印摘要
-python -m src.parser.eprj3 "C:\path\to\your-project"
+py -3 -m src.parser.eprj3 "工程目录"
 
-# 代码里
-from src.parser.eprj3 import parse_eprj3
-data = parse_eprj3(r"C:\path\to\your-project")
+# 完整 JSON
+py -3 -m src.cli parse "工程目录"
 ```
 
 输入可以是 `.eprj3` 文件，也可以是包含它的工程目录。只读，不修改工程文件。
 
 ## 已知限制 / 待实现
 
-- [ ] `.eprj3` 目前只输出“元件/引脚/网络”，尚未输出 BOM、封装（footprint）明细、图页坐标图形
-- [ ] 未处理导线中段 T 接（只按端点连接，与客户端规则一致；如遇特殊工程需扩展）
+- [ ] 尚未输出 BOM 表格与图页图形坐标
 - [ ] 未解析 `.epcb2`（PCB）与面板/仿真文档
-- [ ] 多部件符号的跨单元合并（同 Designator 多个 unit 当前各保留一条记录）
