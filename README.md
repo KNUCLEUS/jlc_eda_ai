@@ -16,7 +16,7 @@
 - [x] 网页原理图讲解模板 `templates/gate-template.html`（静态电路图 + 分区/器件/芯片/结构解释，默认不显示仿真）
 - [x] 三套仿真后端资料入仓：CircuitJS 网页仿真、Multisim、Proteus
 - [x] GitHub 仓库、自动上传脚本与 CI
-- [ ] `.eprj3` 工程解析与导入嘉立创工程
+- [x] `.eprj3` 工程解析（只读：组件/引脚/网络、跨页合并、电源/网络标签，`src/parser/eprj3.py`）
 - [ ] 图元点击联动解释面板
 - [ ] 全流程自动化（原理图 → PCB → 实物）
 - [ ] 演示视频与最终提交
@@ -32,6 +32,14 @@ python tests/run_tests.py
 ```
 
 预期输出：3 个用例全部 `PASS`，拒答用例 `1/1`，退出码 0。
+
+```powershell
+# 解析一个嘉立创EDA专业版工程（.eprj3 文件或工程目录，只读）
+python -m src.parser.eprj3 "C:\path\to\your-project"
+
+# eprj3 解析回归测试（真实工程夹具）
+python tests/test_eprj3.py
+```
 
 网页原理图讲解页直接用浏览器打开 `templates/gate-template.html` 即可查看。
 

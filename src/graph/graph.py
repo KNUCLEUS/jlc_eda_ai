@@ -7,6 +7,8 @@ def build_graph(components):
     nets = defaultdict(list)
     for comp in components:
         for index, net in enumerate(comp["pins"]):
+            if not net:  # 悬空引脚（.eprj3 解析结果里为 None）不建边
+                continue
             nets[net].append({"ref": comp["ref"], "pin": index})
     nodes = []
     for comp in components:

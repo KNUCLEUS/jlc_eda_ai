@@ -19,3 +19,6 @@ jobs:
 
       - name: Run tests
         run: python tests/run_tests.py
+
+      - name: Run eprj3 parser tests
+        run: python tests/test_eprj3.py

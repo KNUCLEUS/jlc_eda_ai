@@ -2,7 +2,7 @@
 
 ## 一、当前结论
 
-仓库 `https://github.com/KNUCLEUS/jlc_eda_ai` 定位为 **从仿真到实物的硬件全流程 Agent**，覆盖需求 → 网页原理图讲解 → 按需仿真 → 嘉立创 EDA 原理图 → PCB → 实物。当前处于 **示例网表解析、建图、规则解释与拒答、网页原理图讲解模板可运行阶段**，尚未实现 `.eprj3` 工程解析与图元联动。
+仓库 `https://github.com/KNUCLEUS/jlc_eda_ai` 定位为 **从仿真到实物的硬件全流程 Agent**，覆盖需求 → 网页原理图讲解 → 按需仿真 → 嘉立创 EDA 原理图 → PCB → 实物。当前处于 **示例网表 + `.eprj3` 工程解析、建图、规则解释与拒答、网页原理图讲解模板可运行阶段**，尚未实现图元联动。
 
 已验证状态：
 
@@ -68,11 +68,16 @@
 
 ### M2 解析器 `src/parser`
 
-已实现示例网表 `.net` 解析（元件、类型、参数、引脚网络）。
+已实现：
+
+- 示例网表 `.net` 解析（元件、类型、参数、引脚网络）。
+- **`.eprj3` 工程只读解析**（`src/parser/eprj3.py`）：解析 `.esch2` 记录流（SYMBOL / SCH_PAGE），提取组件（Designator/DeviceName/多部件引脚）、导线端点并查集、WIRE 的 NET 属性与 `_NETLABEL_` 标签、Global Net Name 电源符号，同名网络跨页合并，输出 `components[] / nets[] / unconnected / stats`；跳过图框 Drawing-Symbol_A4。
+- 回归测试 `tests/test_eprj3.py`（7 项，真实工程夹具 `tests/fixtures/eprj3/non-inverting-amp`）；实测同相放大器解析出 U1/R1/R2 与 IN+/IN-/OUT/VCC/GND 5 个网络。
 
 待实现：
 
-- 读取 `.eprj3` 工程目录，提取 BOM、图页、符号、封装和网表。
+- 提取 BOM、封装明细与图页图形坐标。
+- 解析 `.epcb2`（PCB）、面板、仿真文档。
 - 扩充 `components[] / nets[] / pins[] / labels[]` 输出字段。
 
 ### M3 图结构 `src/graph`
