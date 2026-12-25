@@ -1,0 +1,46 @@
+{
+ "schema": 1,
+ "root_name": "vending-machine",
+ "entries": [
+  {
+   "path": "accepted.json",
+   "size": 1314,
+   "sha256": "0ba647708409c54b9517c00ca7eb929e4c5fe1e2df7665bf14e6e3f955000cea"
+  },
+  {
+   "path": "audit_06.json",
+   "size": 5748,
+   "sha256": "f86f199ae0a4d20b5b01dc0cb149874c8d6d5f0cdcfef3ea3c6e852a83b36424"
+  },
+  {
+   "path": "audit_07.json",
+   "size": 5697,
+   "sha256": "d536e6e7ff608025c4d787aabc0a5aaa8e9bce36af18332a882146e1f67decbd"
+  },
+  {
+   "path": "README.md",
+   "size": 3035,
+   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
+  },
+  {
+   "path": "route_report_07.json",
+   "size": 30002,
+   "sha256": "1ae325d78974b07c6dea1d91635093867cb310e7ec1bc98981c39e0c570ed778"
+  },
+  {
+   "path": "重建_01_布局.ms14",
+   "size": 606271,
+   "sha256": "a5a1a1a82e8d9783c18088477a2a00b9a9d35a990a3c24d98819abd5939a9ac7"
+  },
+  {
+   "path": "重建_06_参考成功.ms14",
+   "size": 645559,
+   "sha256": "2c211ba2a47e0d7cd3b22c09f483873f1c0a1026db2f0be8fefa02bf73dc22ee"
+  },
+  {
+   "path": "重建_07_层关系重建.ms14",
+   "size": 644609,
+   "sha256": "40a7e4628131999310eda7750a10c43b781bbf61a572e6acac609af8b42d15ab"
+  }
+ ]
+}

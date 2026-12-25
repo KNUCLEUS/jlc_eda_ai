@@ -1,0 +1,191 @@
+{
+ "schema": 1,
+ "root_name": "agents",
+ "entries": [
+  {
+   "path": "CHANGELOG.md",
+   "size": 898,
+   "sha256": "3a686a57a07546beaddf4e605a958b165137cb39641f74698c6dce9464282b7e"
+  },
+  {
+   "path": "circuitjs/README.md",
+   "size": 1372,
+   "sha256": "9ebd31e0d57130f0a4c709fabeb59933bf93a07aa8803265160e185f10c06054"
+  },
+  {
+   "path": "easyeda/README.md",
+   "size": 2630,
+   "sha256": "8f8bb35b2b7a6aff1b6f39af4f7d3b02ef01f60ac841e31a064aef17fb24f01e"
+  },
+  {
+   "path": "multisim/AGENT.md",
+   "size": 7482,
+   "sha256": "05b2789d5780fdb68fea2eba9077bc9b0e083eddc3c531b09ce3034cbf53bb1b"
+  },
+  {
+   "path": "multisim/examples/vending-machine/accepted.json",
+   "size": 1314,
+   "sha256": "0ba647708409c54b9517c00ca7eb929e4c5fe1e2df7665bf14e6e3f955000cea"
+  },
+  {
+   "path": "multisim/examples/vending-machine/artifact-manifest.json",
+   "size": 1234,
+   "sha256": "60cdd277a8d89832577992cc37bb7b02482935cc0fd36c1011a033d51cbba696"
+  },
+  {
+   "path": "multisim/examples/vending-machine/audit_06.json",
+   "size": 5748,
+   "sha256": "f86f199ae0a4d20b5b01dc0cb149874c8d6d5f0cdcfef3ea3c6e852a83b36424"
+  },
+  {
+   "path": "multisim/examples/vending-machine/audit_07.json",
+   "size": 5697,
+   "sha256": "d536e6e7ff608025c4d787aabc0a5aaa8e9bce36af18332a882146e1f67decbd"
+  },
+  {
+   "path": "multisim/examples/vending-machine/README.md",
+   "size": 3035,
+   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
+  },
+  {
+   "path": "multisim/examples/vending-machine/route_report_07.json",
+   "size": 30002,
+   "sha256": "1ae325d78974b07c6dea1d91635093867cb310e7ec1bc98981c39e0c570ed778"
+  },
+  {
+   "path": "multisim/examples/vending-machine/重建_01_布局.ms14",
+   "size": 606271,
+   "sha256": "a5a1a1a82e8d9783c18088477a2a00b9a9d35a990a3c24d98819abd5939a9ac7"
+  },
+  {
+   "path": "multisim/examples/vending-machine/重建_06_参考成功.ms14",
+   "size": 645559,
+   "sha256": "2c211ba2a47e0d7cd3b22c09f483873f1c0a1026db2f0be8fefa02bf73dc22ee"
+  },
+  {
+   "path": "multisim/examples/vending-machine/重建_07_层关系重建.ms14",
+   "size": 644609,
+   "sha256": "40a7e4628131999310eda7750a10c43b781bbf61a572e6acac609af8b42d15ab"
+  },
+  {
+   "path": "multisim/experience/case-study.md",
+   "size": 8298,
+   "sha256": "77a25eb1d69b5b8237fbc6b131e831893c601ec840d1ac53501a169d635608a0"
+  },
+  {
+   "path": "multisim/experience/failure-ledger.md",
+   "size": 4365,
+   "sha256": "f38df0466885886c6b60599784f29c9f56ed6046877c5ba4dc95552ed5d085b3"
+  },
+  {
+   "path": "multisim/experience/README.md",
+   "size": 596,
+   "sha256": "5b4380b73c32c13c8cd2463c0c85baad68d8b1cb2766e8799ba45834fc8dd46c"
+  },
+  {
+   "path": "multisim/rules/01-object-model.md",
+   "size": 5615,
+   "sha256": "6d53ac6d00bc94400ac1d7f73ad1f779fb895e732808fa4e8d4c09027e7ad822"
+  },
+  {
+   "path": "multisim/rules/02-read-write-contract.md",
+   "size": 5936,
+   "sha256": "e0c0657b111a234e3124f9feb34d1f65522f4047dbdf4c70849f3c39b9f4e36e"
+  },
+  {
+   "path": "multisim/rules/03-routing-and-geometry.md",
+   "size": 4745,
+   "sha256": "3a98080131eaeb914408754c11bc347d81f9187a0d18b277fa70d773d0d8ade5"
+  },
+  {
+   "path": "multisim/rules/04-validation-release.md",
+   "size": 4304,
+   "sha256": "75e8531925aa872f417397bd2cd07a61e3ce17cfcd00eded712ecd41723e67a2"
+  },
+  {
+   "path": "multisim/scripts/audit_multisim.py",
+   "size": 13970,
+   "sha256": "4d0d19f116be86493a0b64d23d410aa66adeea971711a0855f3ab1ff48539ac3"
+  },
+  {
+   "path": "multisim/scripts/README.md",
+   "size": 4191,
+   "sha256": "a9620054ee31ba084295a91707cfed34d3daf08902ef2c1514afa264876fbf9f"
+  },
+  {
+   "path": "multisim/scripts/rebuild_vending_machine.py",
+   "size": 12870,
+   "sha256": "3b8910eff48d397faceeb7f4429ff56b154cf133c0df621c76ac81fc5d776771"
+  },
+  {
+   "path": "multisim/scripts/set_simulation_time.py",
+   "size": 1742,
+   "sha256": "cb4b07ee94272e3660851ae99200b9a2d0bb9eeb75f11acb1c943a8a312a838b"
+  },
+  {
+   "path": "multisim/scripts/verify_multisim.py",
+   "size": 1775,
+   "sha256": "f337314a3b92ad6640bf264a87471d45deae998a63eacaa6d6b6700f346fa74e"
+  },
+  {
+   "path": "multisim/tests/test_golden_vending.py",
+   "size": 2658,
+   "sha256": "8229b9dcf71b4dfaf1341f829cd6b7d59f1189406f2192b477d8e820c236e5f1"
+  },
+  {
+   "path": "proteus/README.md",
+   "size": 1733,
+   "sha256": "7d9ab60a5c60e570a28e3d05fa86e7273e9dcbe67bae232ab0a16483004c7d91"
+  },
+  {
+   "path": "README.md",
+   "size": 5122,
+   "sha256": "5f2dcfd820fa20505c71ff37dd55ce9c7fb2f644d275785007f77cebab56375e"
+  },
+  {
+   "path": "shared/AGENT.md",
+   "size": 6531,
+   "sha256": "d6742e012e4031e9480eec221c63e1c69684d8746dba1d6618e10d3f5e9de1dd"
+  },
+  {
+   "path": "shared/README.md",
+   "size": 1314,
+   "sha256": "4b4aeaf628023e25a0206794d82ade8be3a00e7269341fa088f50a586ee27f4a"
+  },
+  {
+   "path": "shared/rules/evidence-and-acceptance.md",
+   "size": 2705,
+   "sha256": "5da8354b5571f27531ded19642898691b38e045483d782927886c6d898b2a859"
+  },
+  {
+   "path": "shared/rules/learning-loop.md",
+   "size": 2265,
+   "sha256": "0833ccac0ebcfbc4d6dd9039e774419fc389e7957de995229a0bdb1a3bcc1dc2"
+  },
+  {
+   "path": "shared/rules/reading-writing-contract.md",
+   "size": 3770,
+   "sha256": "d925ca584d74be24c7c7eb82ffbd78ee1e5a6fa26a4caf6ebcc39ed7c60bc7cb"
+  },
+  {
+   "path": "shared/scripts/artifact_manifest.py",
+   "size": 2646,
+   "sha256": "1128c0563557f436a0d3cee2fd44752573a65edda1fc447b871b505442fca2d6"
+  },
+  {
+   "path": "shared/templates/lesson-template.md",
+   "size": 906,
+   "sha256": "c1f9f3c1d1af71f05e9430b09773f3c4c69a56478d5be9e5b04787781237dc4f"
+  },
+  {
+   "path": "shared/templates/rule-template.md",
+   "size": 866,
+   "sha256": "1fe98b34cb1e26809676133dbe7c595832412545d460ad4e0cc315d034508c1c"
+  },
+  {
+   "path": "VERSION",
+   "size": 6,
+   "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+  }
+ ]
+}

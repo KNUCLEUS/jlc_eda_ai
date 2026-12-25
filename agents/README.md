@@ -1,0 +1,73 @@
+# EDA Agent 知识库：按软件分门别类
+
+> 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
+> 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
+
+## 30 秒路由
+
+| 用户要做的事 | 先读 | 用什么 |
+|---|---|---|
+| 修一份 `.ms14`：引号、网络、导线、T 接点、撤销崩溃 | [`multisim/AGENT.md`](multisim/AGENT.md) | `multisim/scripts/`，尤其是 `rebuild_vending_machine.py`、`audit_multisim.py` |
+| Multisim 模拟时间/交互仿真设置 | [`multisim/rules/04-validation-release.md`](multisim/rules/04-validation-release.md) | `set_simulation_time.py` |
+| 判断一份 Multisim 文件到底能不能交 | [`shared/rules/evidence-and-acceptance.md`](shared/rules/evidence-and-acceptance.md) + Multisim 验证规则 | `verify_multisim.py` + `audit_multisim.py` + 用户原生操作 |
+| 嘉立创 EDA 原理图/PCB、`.eprj3` | [`easyeda/README.md`](easyeda/README.md) | 仓库内 `docs/08`–`docs/10`、`easyeda-cli`、`src/` 解析器 |
+| Proteus 仿真 | [`proteus/README.md`](proteus/README.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
+| CircuitJS 网页讲解/仿真 | [`circuitjs/README.md`](circuitjs/README.md) | `templates/gate-template.html`、`lib/circuitjs/` |
+| 想新增一条经验或一个脚本 | [`shared/rules/learning-loop.md`](shared/rules/learning-loop.md) | [`shared/templates/lesson-template.md`](shared/templates/lesson-template.md) |
+
+## 目录
+
+```text
+agents/
+├─ VERSION / CHANGELOG.md
+├─ README.md                       ← 你在这里
+├─ shared/                         ← 所有软件共用，不重复造轮子
+│  ├─ AGENT.md                     ← 总操作规程（身份、状态机、权限）
+│  ├─ rules/reading-writing-contract.md
+│  ├─ rules/evidence-and-acceptance.md
+│  ├─ rules/learning-loop.md
+│  ├─ templates/                   ← 新规则/新教训的固定格式
+│  └─ scripts/artifact_manifest.py ← 给交付物做哈希清单
+├─ multisim/                       ← 本仓库目前最完整、有真实正反例的软件
+│  ├─ AGENT.md
+│  ├─ rules/                       ← 对象模型、读写、布线、验收
+│  ├─ experience/                  ← 自动售卖机复盘、失败账本、成功配方
+│  ├─ scripts/                     ← 可直接运行的 Python
+│  ├─ examples/vending-machine/    ← 成功样例、基线、路由报告、验收数据
+│  └─ tests/test_golden_vending.py
+├─ easyeda/README.md               ← 嘉立创 EDA 入口与既有文档索引
+├─ proteus/README.md               ← Proteus 入口
+└─ circuitjs/README.md             ← CircuitJS 入口
+```
+
+## 最重要的五条（完整版在 shared）
+
+1. **原件是证据，不是草稿。** 先在只读副本上解析并记 hash；新文件另起名称，失败文件只进历史，不回写成功版。
+2. **几何正确 ≠ 原生对象正确。** 看起来连到引脚的折线，可能只是裸 `CIITLinkComp`；引脚连接件、锚点、节点、导线、T 接点都要形成双向闭环。
+3. **静态检查通过 ≠ 可撤销。** `problems=0` 只说明检查器能重建连通图；L3 必须由真实软件里的移动/撤销/仿真给出证据。
+4. **失败要留下信息。** 记录版本、症状、静态数据、根因假设、排除方法和下一次具体改动；不要在同一坏方案上换皮。
+5. **经验要能变成检查。** 新教训必须落到一条规则、一个脚本/回归断言或一个明确的用户验收步骤，否则只是故事。
+
+## 证据等级一眼懂
+
+| 等级 | 名称 | 典型证据 | 能宣称什么 |
+|---|---|---|---|
+| L0 | 解析 | XML 可解码、对象计数、引脚坐标 | 文件读得到了，结构概况 |
+| L1 | 结构检查 | `check_file().problems == []` | 连通图与自检规则通过，**不等于原生可撤销** |
+| L2 | 关系审计 | 锚点/连接件/节点/T 接点/文字/导线双向一致；目标网络成员与参考一致 | 语义对象关系完整 |
+| L3 | 原生验收 | 用户实际打开、拖一个器件、`Ctrl+Z`、`F5`/仿真 | 可以称为“可用”；没有这一步不得冒称 |
+
+级别不是替代关系：L0→L3 是**累加**的。最终交付应同时报告各级证据和保留的 warning。
+
+## 当前可复现的黄金样例
+
+`multisim/examples/vending-machine/重建_07_层关系重建.ms14`
+
+- 45 个零件，43 个网络；146 个接线引脚、6 个故意 NC。
+- 161 根导线、146 个引脚锚点、58 个 T 接点 owner / 176 个 member、43 个网络文字对象。
+- `problems=0`；`warnings=1`（不同网络十字交叉 181 处，无导线重叠短路、无穿元件告警）。
+- 用户已实际打开确认“终于可以了”。**凡修改脚本或复用该方法，必须重新用原生软件验收，不能借这次结论给自己背书。**
+
+## Agent 的工作口号
+
+> 先读模型，再碰文件；语义重建，不做补画；每层可查，证据分级；失败入账，规则升级。

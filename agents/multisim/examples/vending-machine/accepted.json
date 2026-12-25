@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "accepted_artifact": "重建_07_层关系重建.ms14",
+  "sha256": "40a7e4628131999310eda7750a10c43b781bbf61a572e6acac609af8b42d15ab",
+  "size": 644609,
+  "acceptance": {
+    "L0_read": true,
+    "L1_problems": 0,
+    "L1_warnings": 1,
+    "L1_warning_reason": "different-net crossings only: 181",
+    "L2_relationship_audit": "ok; audit_07.json",
+    "L3_native_user": "user confirmed usable after native open/drag/undo testing (conversation confirmation: 终于可以了)",
+    "not_claimed": ["zero crossings", "all vending functions exhaustively tested", "all possible future inputs"]
+  },
+  "object_counts": {"anchors": 146, "junction_owners": 58, "junction_members": 176, "junctions_degree3": 56, "junctions_degree4": 2, "wires": 161, "wire_nodes": 43, "node_port_entries": 146, "network_text_objects": 43},
+  "generation": {"method": "MultisimForge builder.Builder.wire_all -> router.route_all", "cross_cost": 600, "source_layout": "重建_01_布局.ms14", "target_networks": 43, "script": "agents/multisim/scripts/rebuild_vending_machine.py", "agent_version": "1.0.0"},
+  "reference_success": {"artifact": "重建_06_参考成功.ms14", "sha256": "2c211ba2a47e0d7cd3b22c09f483873f1c0a1026db2f0be8fefa02bf73dc22ee", "wires": 162, "junction_owners": 59, "crossings": 203, "warnings": 2}
+}

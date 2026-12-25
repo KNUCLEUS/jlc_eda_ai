@@ -124,6 +124,7 @@ py -3 tests\test_explain.py
 ├─ submissions/              # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
 ├─ demo/                     # 演示视频、截图
 ├─ scripts/                  # setup / run / check 脚本
+├─ agents/                   # 按软件分类的 EDA Agent：规则/经验/脚本/回归样例
 ├─ 参赛材料/                  # 提交清单、报名信息
 └─ .github/                  # PR / Issue 模板
 ```
@@ -156,6 +157,23 @@ py -3 tests\test_explain.py
 - [Proteus 仿真后端使用手册](docs/12-Proteus仿真后端使用手册.md)
 - [Agent 进度与对外使用说明](docs/13-Agent进度与对外使用说明.md)
 - [仿真后端总览](sim_backend/README.md)
+
+## 按软件分类的 EDA Agent 知识库（新）
+
+`agents/` 把本项目真实经验整理成可执行、可验收、可持续改进的 Agent：**共用规则只写一份，软件专用对象模型与写入方式各自分目录**。
+
+- 总入口：[`agents/README.md`](agents/README.md)
+- 跨软件共用规则：[`agents/shared/AGENT.md`](agents/shared/AGENT.md)（读取前先留证、原件只读、副本写入、重读验收、L0–L3 证据分级、失败入账）
+- **NI Multisim 14**：[`agents/multisim/AGENT.md`](agents/multisim/AGENT.md)
+  - 规则：[`rules/`](agents/multisim/rules/)：原生对象模型、完整读写契约、布线几何、验证发布
+  - 经验：[`experience/case-study.md`](agents/multisim/experience/case-study.md)、[`failure-ledger.md`](agents/multisim/experience/failure-ledger.md)
+  - 可运行脚本：[`scripts/`](agents/multisim/scripts/)（完整关系重建、L1 checker、L2 relationship audit、仿真时间设置）
+  - 用户已确认可用的黄金样例：[`重建_07_层关系重建.ms14`](agents/multisim/examples/vending-machine/重建_07_层关系重建.ms14)：146 引脚锚点、161 导线、58 个真 T 接点 owner、43 个新网络节点与网络文字；`problems=0,warnings=1(交叉181),nets=43`
+- **嘉立创 EDA / EasyEDA Pro**：[`agents/easyeda/README.md`](agents/easyeda/README.md)（CLI工作流、经验/回归素材索引）
+- **Proteus**：[`agents/proteus/README.md`](agents/proteus/README.md)（独立仿真后端入口；不套用Multisim对象格式）
+- **CircuitJS**：[`agents/circuitjs/README.md`](agents/circuitjs/README.md)（本地讲解/仿真边界）
+
+> Multisim 案例最重要的结论：**几何上画了线、甚至 `problems=0`，不等于原生文件可拖动/可撤销。** 必须同时重建并检查“网络节点、引脚锚点、连接件、导线、T接点、网络文字及双向引用”。`agents/multisim/scripts/audit_multisim.py` 是这一课的可执行检查；最终可用性仍以用户在真实 Multisim 中的 L3 操作为准。
 
 ## 许可证
 

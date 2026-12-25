@@ -1,0 +1,335 @@
+﻿{
+  "file": "C:\\Users\\KUNCLEUS\\Desktop\\works\\eda\\jlc_eda_ai_update\\agents\\multisim\\examples\\vending-machine\\重建_06_参考成功.ms14",
+  "size": 645559,
+  "sha256": "2c211ba2a47e0d7cd3b22c09f483873f1c0a1026db2f0be8fefa02bf73dc22ee",
+  "l2_ok": true,
+  "counts": {
+    "anchor_connector_reverse_bad": 0,
+    "anchor_total": 146,
+    "distinct_anchor_connectors": 146,
+    "junction_owner_total": 59,
+    "junction_degree": {
+      "3": 58,
+      "4": 1
+    },
+    "junction_member_total": 178,
+    "junction_member_backlink_bad": 0,
+    "junction_member_coordinate_bad": 0,
+    "junction_member_duplicate_bad": 0,
+    "junction_unlisted_members": 0,
+    "junction_owner_points_outside_member": 0,
+    "wire_total": 162,
+    "wire_endpoint_resources": 324,
+    "wire_endpoint_use_once": true,
+    "wire_endpoint_outside": 0,
+    "wire_endpoint_missing": 0,
+    "wire_bad_Node_NetModifier_GUID_NodeText": 0,
+    "wire_named_modifiers": 162,
+    "wire_unique_GUIDs": 162,
+    "network_text_objects": 43,
+    "network_text_bad": 0,
+    "wire_ids_missing_from_text_Links": 0,
+    "wire_ids_linked_more_than_once": 0,
+    "text_Links_total": 162,
+    "wired_network_count": 43,
+    "network_names": [
+      "any_sel",
+      "buy",
+      "clk_a",
+      "clk_trig",
+      "coin",
+      "d0",
+      "d1",
+      "d2",
+      "d3",
+      "disp_or",
+      "dispense",
+      "enough",
+      "gnd",
+      "led_a",
+      "load_b",
+      "oa",
+      "ob",
+      "oc",
+      "od",
+      "oe",
+      "of",
+      "og",
+      "p1",
+      "q0",
+      "q1",
+      "q2",
+      "q3",
+      "return",
+      "seg_a",
+      "seg_b",
+      "seg_c",
+      "seg_d",
+      "seg_e",
+      "seg_f",
+      "seg_g",
+      "sel2",
+      "sel3",
+      "sel4",
+      "sum0",
+      "sum1",
+      "sum2",
+      "sum3",
+      "vcc"
+    ],
+    "wire_node_count": 43,
+    "node_Ports_entries": 146,
+    "node_port_reverse_bad": 0,
+    "other_nodes_with_ports": 16,
+    "other_node_Ports_entries": 16
+  },
+  "errors": [],
+  "l1": {
+    "problems": 0,
+    "warnings": 2,
+    "crossings": 203,
+    "nets": 43,
+    "warning_messages": [
+      "Wire of net gnd passes through GND@153,1136",
+      "Wires of different nets cross in 203 places"
+    ],
+    "problem_messages": []
+  },
+  "net_members": {
+    "gnd": [
+      "C1.2",
+      "C2.2",
+      "J1.P2",
+      "LED1.K",
+      "S1.1",
+      "S5.1",
+      "S6.1",
+      "S7.1",
+      "S8.1",
+      "S9.1",
+      "U1.GND",
+      "U10A.GND",
+      "U15A.GND",
+      "U17.5D",
+      "U17.6D",
+      "U17.7D",
+      "U17.8D",
+      "U17.GND",
+      "U2.GND",
+      "U3A.GND",
+      "U4A.GND",
+      "U7.C0",
+      "U7.GND",
+      "U8.COM",
+      "U9A.GND",
+      "XSC1.4",
+      "XSC1.5",
+      "XSC1.6"
+    ],
+    "vcc": [
+      "C1.1",
+      "C2.1",
+      "S1.3",
+      "S5.3",
+      "S6.3",
+      "S7.3",
+      "S8.3",
+      "S9.3",
+      "U1.DOWN",
+      "U1.VCC",
+      "U10A.VCC",
+      "U15A.VCC",
+      "U17.VCC",
+      "U17.~CLR",
+      "U2.VCC",
+      "U2.^BI^/RBO",
+      "U2.^LT",
+      "U2.^RBI",
+      "U3A.VCC",
+      "U4A.VCC",
+      "U7.VCC",
+      "U9A.VCC",
+      "VCC.VCC"
+    ],
+    "sum2": [
+      "U17.3D",
+      "U7.SUM_3"
+    ],
+    "oa": [
+      "R2.1",
+      "U2.OA"
+    ],
+    "seg_b": [
+      "R3.2",
+      "U8.B"
+    ],
+    "seg_c": [
+      "R4.2",
+      "U8.C"
+    ],
+    "ob": [
+      "R3.1",
+      "U2.OB"
+    ],
+    "seg_a": [
+      "R2.2",
+      "U8.A"
+    ],
+    "disp_or": [
+      "U10A.1Y",
+      "U15A.1A"
+    ],
+    "oc": [
+      "R4.1",
+      "U2.OC"
+    ],
+    "seg_d": [
+      "R5.2",
+      "U8.D"
+    ],
+    "p1": [
+      "U3A.1Y",
+      "U9A.1A"
+    ],
+    "od": [
+      "R5.1",
+      "U2.OD"
+    ],
+    "seg_e": [
+      "R6.2",
+      "U8.E"
+    ],
+    "coin": [
+      "S1.2",
+      "S1.4",
+      "U1.UP"
+    ],
+    "oe": [
+      "R6.1",
+      "U2.OE"
+    ],
+    "return": [
+      "S5.2",
+      "S5.4",
+      "U1.CLR"
+    ],
+    "seg_f": [
+      "R7.2",
+      "U8.F"
+    ],
+    "of": [
+      "R7.1",
+      "U2.OF"
+    ],
+    "led_a": [
+      "LED1.A",
+      "R9.2"
+    ],
+    "og": [
+      "R8.1",
+      "U2.OG"
+    ],
+    "any_sel": [
+      "U7.B3",
+      "U7.B4",
+      "U9A.1Y"
+    ],
+    "seg_g": [
+      "R8.2",
+      "U8.G"
+    ],
+    "clk_trig": [
+      "R1.2",
+      "XSC1.3"
+    ],
+    "clk_a": [
+      "R1.1",
+      "U16.1"
+    ],
+    "sum0": [
+      "U17.1D",
+      "U7.SUM_1"
+    ],
+    "sum1": [
+      "U17.2D",
+      "U7.SUM_2"
+    ],
+    "sum3": [
+      "U17.4D",
+      "U7.SUM_4"
+    ],
+    "q3": [
+      "U1.QD",
+      "U2.D",
+      "U7.A4"
+    ],
+    "q2": [
+      "U1.QC",
+      "U2.C",
+      "U7.A3"
+    ],
+    "q1": [
+      "U1.QB",
+      "U2.B",
+      "U7.A2"
+    ],
+    "q0": [
+      "U1.QA",
+      "U2.A",
+      "U7.A1"
+    ],
+    "enough": [
+      "U10A.1A",
+      "U7.C4"
+    ],
+    "sel2": [
+      "S7.2",
+      "U3A.1A",
+      "U7.B2"
+    ],
+    "sel4": [
+      "S9.2",
+      "U9A.1B"
+    ],
+    "sel3": [
+      "S8.2",
+      "U3A.1B",
+      "U7.B1"
+    ],
+    "dispense": [
+      "J1.P1",
+      "R9.1",
+      "U10A.1B",
+      "U15A.1Y",
+      "U17.CLK",
+      "U4A.1A",
+      "XSC1.2"
+    ],
+    "buy": [
+      "S6.2",
+      "S6.4",
+      "U15A.1B"
+    ],
+    "d0": [
+      "U1.A",
+      "U17.1Q"
+    ],
+    "d1": [
+      "U1.B",
+      "U17.2Q"
+    ],
+    "d2": [
+      "U1.C",
+      "U17.3Q"
+    ],
+    "d3": [
+      "U1.D",
+      "U17.4Q"
+    ],
+    "load_b": [
+      "U1.~LOAD",
+      "U4A.1Y",
+      "XSC1.1"
+    ]
+  }
+}
