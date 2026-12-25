@@ -1,5 +1,12 @@
 # Agent 知识库变更记录
 
+## 1.1.0 — 2026-12-25
+
+- **纠正优先级：`jlccli` / 嘉立创 EDA 原理图与 PCB 是项目主线交付；CircuitJS、Multisim、Proteus 全部只是辅助仿真验证。**
+- 根 `AGENTS.md`、`agents/README.md`、根 README、`easyeda/AGENT.md` 与 `multisim/AGENT.md` 同步声明主线优先；Multisim 的详细复盘不等于主线。
+- 新增 `agents/easyeda/AGENT.md`：主线的读取、jlccli 原生写入、回读网表/DRC、仿真如何只作约束与证据。
+- 这是定位/路由的文档变更，不改变已验证 `.ms14` 黄金样例的字节或它的 L3 结论；辅助脚本仍可独立使用。
+
 ## 1.0.0 — 2026-12-25
 
 首个可复用版本，来自自动售卖机 Multisim `.ms14` 的完整重建复盘。

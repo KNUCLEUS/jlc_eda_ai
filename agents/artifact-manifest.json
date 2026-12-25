@@ -4,23 +4,28 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 898,
-   "sha256": "3a686a57a07546beaddf4e605a958b165137cb39641f74698c6dce9464282b7e"
+   "size": 1522,
+   "sha256": "a4c9ad9e5a350d5b878daddfda18951845d0e2c025421a06e5f69ac80e7be85c"
   },
   {
    "path": "circuitjs/README.md",
-   "size": 1372,
-   "sha256": "9ebd31e0d57130f0a4c709fabeb59933bf93a07aa8803265160e185f10c06054"
+   "size": 1531,
+   "sha256": "1db26eb9d52793ef367df2bdef26ec507a38cff6e759aae704217ef60f72cdef"
+  },
+  {
+   "path": "easyeda/AGENT.md",
+   "size": 5408,
+   "sha256": "061f08603417aa0144ce2a8d7a0d10c06e093089cb08cf7cef138c80f649a438"
   },
   {
    "path": "easyeda/README.md",
-   "size": 2630,
-   "sha256": "8f8bb35b2b7a6aff1b6f39af4f7d3b02ef01f60ac841e31a064aef17fb24f01e"
+   "size": 2862,
+   "sha256": "a99f16fb2decd494c44ddea524ae6f16095c5a06944cb7a732ba6050f52ba8c9"
   },
   {
    "path": "multisim/AGENT.md",
-   "size": 7482,
-   "sha256": "05b2789d5780fdb68fea2eba9077bc9b0e083eddc3c531b09ce3034cbf53bb1b"
+   "size": 7860,
+   "sha256": "6c5cc686b9cde3175e19ca09237f7107b3563ab91eddda473eadff00b63e1b93"
   },
   {
    "path": "multisim/examples/vending-machine/accepted.json",
@@ -109,8 +114,8 @@
   },
   {
    "path": "multisim/scripts/README.md",
-   "size": 4191,
-   "sha256": "a9620054ee31ba084295a91707cfed34d3daf08902ef2c1514afa264876fbf9f"
+   "size": 4287,
+   "sha256": "1ba01e54ab3045609a343350b5528cf8d7f19a97ddd614d713c2944a70e5a6dc"
   },
   {
    "path": "multisim/scripts/rebuild_vending_machine.py",
@@ -134,18 +139,18 @@
   },
   {
    "path": "proteus/README.md",
-   "size": 1733,
-   "sha256": "7d9ab60a5c60e570a28e3d05fa86e7273e9dcbe67bae232ab0a16483004c7d91"
+   "size": 1879,
+   "sha256": "4334539be9786d4a881feed90f5b10868cf421d1b52d7fb115e23a9701e8eba8"
   },
   {
    "path": "README.md",
-   "size": 5122,
-   "sha256": "5f2dcfd820fa20505c71ff37dd55ce9c7fb2f644d275785007f77cebab56375e"
+   "size": 5840,
+   "sha256": "c7a45d3c19fd9723a99fd4bc9eac331f2ac4945b1d09ba39bf8b49300f565e09"
   },
   {
    "path": "shared/AGENT.md",
-   "size": 6531,
-   "sha256": "d6742e012e4031e9480eec221c63e1c69684d8746dba1d6618e10d3f5e9de1dd"
+   "size": 6827,
+   "sha256": "bbbe0d8d6ef4072f122dc36036ccf05875ae616b9d23654686c14acb2ffebb57"
   },
   {
    "path": "shared/README.md",
@@ -185,7 +190,7 @@
   {
    "path": "VERSION",
    "size": 6,
-   "sha256": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03"
+   "sha256": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8"
   }
  ]
 }

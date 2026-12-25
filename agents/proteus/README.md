@@ -1,6 +1,7 @@
-# Proteus Agent 入口
+# Proteus（辅助仿真）Agent 入口
 
 > 先读 `../shared/AGENT.md`。Proteus 是独立仿真后端，不能拿 Multisim `.ms14` 的写入器/字段直接修改 `.pdsprj`。
+> **项目主线仍是 [`../easyeda/AGENT.md`](../easyeda/AGENT.md) 的 `jlccli` 原理图/PCB；Proteus 只作辅助验证。**
 
 ## 本仓库已有资料
 

@@ -2,6 +2,13 @@
 
 本仓库里的工程 Agent **先读规则，再使用软件；先保留原件，再写新文件；写完回读，证据分级。**
 
+## 项目主线（最高优先级）
+
+**交付主线是 `jlccli` / 嘉立创 EDA 完成的原理图与 PCB。** 从需求到实物的主线是：
+需求 → 网页原理图讲解 → **嘉立创 EDA 原理图 → PCB → 实物**。
+
+CircuitJS、NI Multisim、Proteus 都是**辅助仿真验证**：用于参数/逻辑/时序的旁证、问题复现和定位；它们不能取代 jlccli 原理图/PCB 作为主交付物，也不能改变任务的验收对象。`agents/multisim/` 的详细复盘是一份“辅助仿真文件可靠性”的专项资产，不是项目主线。
+
 ## 必读顺序
 
 1. [`agents/README.md`](agents/README.md)：软件地图和任务路由。
@@ -12,10 +19,10 @@
 
 | 软件 | 目录 | 负责什么 |
 |---|---|---|
-| NI Multisim 14 | [`agents/multisim/`](agents/multisim/) | `.ms14` 原理图读取、关系级重建、布线、仿真与验证 |
-| 嘉立创 EDA / EasyEDA Pro | [`agents/easyeda/`](agents/easyeda/) | 原理图、PCB、CLI 工作流入口 |
-| Proteus | [`agents/proteus/`](agents/proteus/) | Proteus 仿真后端与实验规则入口 |
-| CircuitJS | [`agents/circuitjs/`](agents/circuitjs/) | 网页仿真与讲解页接入边界 |
+| **嘉立创 EDA / EasyEDA Pro（`jlccli` 主线）** | [`agents/easyeda/`](agents/easyeda/) | **原理图 → PCB 主线交付、CLI 工作流、回读网表/DRC** |
+| NI Multisim 14（辅助） | [`agents/multisim/`](agents/multisim/) | 辅助仿真的 `.ms14` 读取、关系级修复/重建、布线验证 |
+| Proteus（辅助） | [`agents/proteus/`](agents/proteus/) | Proteus 辅助仿真后端与实验规则入口 |
+| CircuitJS（辅助） | [`agents/circuitjs/`](agents/circuitjs/) | 网页仿真与讲解页接入边界 |
 | 跨软件 | [`agents/shared/`](agents/shared/) | 读写契约、证据等级、版本回退、复盘与 manifest 脚本 |
 
 ## 不可违反的红线

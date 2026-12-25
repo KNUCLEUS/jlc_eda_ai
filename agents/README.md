@@ -3,16 +3,20 @@
 > 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
 > 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
 
+## 项目主线：`jlccli` 原理图 → PCB
+
+**主线交付物永远是 `jlccli` / 嘉立创 EDA 完成的原理图和 PCB。** CircuitJS、NI Multisim、Proteus 都是辅助仿真验证：用于参数/逻辑/时序的旁证、问题复现和定位，不是主线交付的替代品。遇到项目级任务，先做主线；只有任务明确落到某个辅助仿真文件或某个仿真问题时，才进入对应后端。本目录中 Multisim 的篇幅最多，是因为它刚经历了一轮完整的失败/成功复盘，**不是因为它变成了主线**。
+
 ## 30 秒路由
 
 | 用户要做的事 | 先读 | 用什么 |
 |---|---|---|
+| **画/改嘉立创 EDA 原理图、PCB、`.eprj3/.epcb2` 主线任务** | [`easyeda/AGENT.md`](easyeda/AGENT.md) + [`README.md`](easyeda/README.md) | **`jlccli` / `lceda-pro`、仓库 `docs/08`–`docs/10`、`src/` 解析器** |
 | 修一份 `.ms14`：引号、网络、导线、T 接点、撤销崩溃 | [`multisim/AGENT.md`](multisim/AGENT.md) | `multisim/scripts/`，尤其是 `rebuild_vending_machine.py`、`audit_multisim.py` |
 | Multisim 模拟时间/交互仿真设置 | [`multisim/rules/04-validation-release.md`](multisim/rules/04-validation-release.md) | `set_simulation_time.py` |
 | 判断一份 Multisim 文件到底能不能交 | [`shared/rules/evidence-and-acceptance.md`](shared/rules/evidence-and-acceptance.md) + Multisim 验证规则 | `verify_multisim.py` + `audit_multisim.py` + 用户原生操作 |
-| 嘉立创 EDA 原理图/PCB、`.eprj3` | [`easyeda/README.md`](easyeda/README.md) | 仓库内 `docs/08`–`docs/10`、`easyeda-cli`、`src/` 解析器 |
-| Proteus 仿真 | [`proteus/README.md`](proteus/README.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
-| CircuitJS 网页讲解/仿真 | [`circuitjs/README.md`](circuitjs/README.md) | `templates/gate-template.html`、`lib/circuitjs/` |
+| Proteus 辅助仿真 | [`proteus/README.md`](proteus/README.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
+| CircuitJS 网页讲解/辅助仿真 | [`circuitjs/README.md`](circuitjs/README.md) | `templates/gate-template.html`、`lib/circuitjs/` |
 | 想新增一条经验或一个脚本 | [`shared/rules/learning-loop.md`](shared/rules/learning-loop.md) | [`shared/templates/lesson-template.md`](shared/templates/lesson-template.md) |
 
 ## 目录
@@ -28,16 +32,16 @@ agents/
 │  ├─ rules/learning-loop.md
 │  ├─ templates/                   ← 新规则/新教训的固定格式
 │  └─ scripts/artifact_manifest.py ← 给交付物做哈希清单
-├─ multisim/                       ← 本仓库目前最完整、有真实正反例的软件
+├─ easyeda/README.md               ← 主线：嘉立创 EDA / jlccli 原理图与 PCB
+├─ multisim/                       ← 辅助仿真专项：有最完整真实正反例
 │  ├─ AGENT.md
 │  ├─ rules/                       ← 对象模型、读写、布线、验收
 │  ├─ experience/                  ← 自动售卖机复盘、失败账本、成功配方
 │  ├─ scripts/                     ← 可直接运行的 Python
 │  ├─ examples/vending-machine/    ← 成功样例、基线、路由报告、验收数据
 │  └─ tests/test_golden_vending.py
-├─ easyeda/README.md               ← 嘉立创 EDA 入口与既有文档索引
-├─ proteus/README.md               ← Proteus 入口
-└─ circuitjs/README.md             ← CircuitJS 入口
+├─ proteus/README.md               ← 辅助仿真：Proteus 入口
+└─ circuitjs/README.md             ← 辅助仿真：CircuitJS 入口
 ```
 
 ## 最重要的五条（完整版在 shared）
@@ -59,7 +63,7 @@ agents/
 
 级别不是替代关系：L0→L3 是**累加**的。最终交付应同时报告各级证据和保留的 warning。
 
-## 当前可复现的黄金样例
+## 辅助仿真的可复现黄金样例（不是项目主线交付）
 
 `multisim/examples/vending-machine/重建_07_层关系重建.ms14`
 

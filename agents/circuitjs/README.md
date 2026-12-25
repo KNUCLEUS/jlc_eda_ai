@@ -1,6 +1,7 @@
-# CircuitJS 网页仿真 Agent 入口
+# CircuitJS（网页讲解 / 辅助仿真）Agent 入口
 
 > 先读 `../shared/AGENT.md`。CircuitJS 是网页/本地静态资源中的教学仿真与讲解层，不是 `.ms14/.eprj3` 工程编辑器的替代品。
+> **项目主线仍是 [`../easyeda/AGENT.md`](../easyeda/AGENT.md) 的 `jlccli` 原理图/PCB；CircuitJS 只作讲解与辅助验证。**
 
 ## 本仓库资源
 

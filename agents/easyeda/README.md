@@ -1,4 +1,7 @@
-# 嘉立创 EDA / EasyEDA Pro Agent 入口
+# 嘉立创 EDA / `jlccli` 主线 Agent 入口
+
+> **项目主线交付物：`jlccli` 原理图 + PCB。** 本软件目录是最高优先级主线；仿真只是辅助验证。
+> 正式操作规程先读 [`AGENT.md`](AGENT.md)，再按本文件的资料/经验索引执行。
 
 > 先读 `../shared/AGENT.md` 与证据等级。EasyEDA 与 Multisim 的对象模型不同，**不得把 Multisim 的 writer 经验直接套到 `.eprj3/.epcb2` XML**。
 

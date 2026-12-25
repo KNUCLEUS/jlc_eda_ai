@@ -160,20 +160,22 @@ py -3 tests\test_explain.py
 
 ## 按软件分类的 EDA Agent 知识库（新）
 
+> **主线不因新增资料而改变：`jlccli` / 嘉立创 EDA 的原理图和 PCB 是主交付物；CircuitJS、NI Multisim、Proteus 都是辅助仿真验证。** `agents/` 中 Multisim 文档较详细，只是因为它经历了完整的失败/成功专项复盘，不代表它是项目主线。
+
 `agents/` 把本项目真实经验整理成可执行、可验收、可持续改进的 Agent：**共用规则只写一份，软件专用对象模型与写入方式各自分目录**。
 
-- 总入口：[`agents/README.md`](agents/README.md)
-- 跨软件共用规则：[`agents/shared/AGENT.md`](agents/shared/AGENT.md)（读取前先留证、原件只读、副本写入、重读验收、L0–L3 证据分级、失败入账）
-- **NI Multisim 14**：[`agents/multisim/AGENT.md`](agents/multisim/AGENT.md)
+- **总入口/主线优先级**：[`AGENTS.md`](AGENTS.md)、[`agents/README.md`](agents/README.md)
+- **嘉立创 EDA / `jlccli` 主线**：[`agents/easyeda/AGENT.md`](agents/easyeda/AGENT.md)、[`README.md`](agents/easyeda/README.md)（原理图→PCB主线、原生写入、回读网表/DRC、既有实测经验）
+- **NI Multisim 14（辅助仿真）**：[`agents/multisim/AGENT.md`](agents/multisim/AGENT.md)
   - 规则：[`rules/`](agents/multisim/rules/)：原生对象模型、完整读写契约、布线几何、验证发布
   - 经验：[`experience/case-study.md`](agents/multisim/experience/case-study.md)、[`failure-ledger.md`](agents/multisim/experience/failure-ledger.md)
   - 可运行脚本：[`scripts/`](agents/multisim/scripts/)（完整关系重建、L1 checker、L2 relationship audit、仿真时间设置）
-  - 用户已确认可用的黄金样例：[`重建_07_层关系重建.ms14`](agents/multisim/examples/vending-machine/重建_07_层关系重建.ms14)：146 引脚锚点、161 导线、58 个真 T 接点 owner、43 个新网络节点与网络文字；`problems=0,warnings=1(交叉181),nets=43`
-- **嘉立创 EDA / EasyEDA Pro**：[`agents/easyeda/README.md`](agents/easyeda/README.md)（CLI工作流、经验/回归素材索引）
-- **Proteus**：[`agents/proteus/README.md`](agents/proteus/README.md)（独立仿真后端入口；不套用Multisim对象格式）
-- **CircuitJS**：[`agents/circuitjs/README.md`](agents/circuitjs/README.md)（本地讲解/仿真边界）
+  - 用户已确认可用的黄金样例（辅助仿真专项，不是项目主线）：[`重建_07_层关系重建.ms14`](agents/multisim/examples/vending-machine/重建_07_层关系重建.ms14)：146 引脚锚点、161 导线、58 个真 T 接点 owner、43 个新网络节点与网络文字；`problems=0,warnings=1(交叉181),nets=43`
+- **Proteus（辅助仿真）**：[`agents/proteus/README.md`](agents/proteus/README.md)（独立仿真后端入口；不套用Multisim对象格式）
+- **CircuitJS（网页讲解/辅助仿真）**：[`agents/circuitjs/README.md`](agents/circuitjs/README.md)（本地讲解/仿真边界）
+- **跨软件共用规则**：[`agents/shared/AGENT.md`](agents/shared/AGENT.md)（读取前先留证、原件只读、副本写入、重读验收、L0–L3 证据分级、失败入账）
 
-> Multisim 案例最重要的结论：**几何上画了线、甚至 `problems=0`，不等于原生文件可拖动/可撤销。** 必须同时重建并检查“网络节点、引脚锚点、连接件、导线、T接点、网络文字及双向引用”。`agents/multisim/scripts/audit_multisim.py` 是这一课的可执行检查；最终可用性仍以用户在真实 Multisim 中的 L3 操作为准。
+> Multisim 辅助线的专项结论：**几何上画了线、甚至 `problems=0`，不等于原生文件可拖动/可撤销。** 这不是给主线换轨的理由；主线仍用 `jlccli` 交付原理图/PCB，仿真只提供辅助证据。专项检查工具留在 `agents/multisim/scripts/`。
 
 ## 许可证
 

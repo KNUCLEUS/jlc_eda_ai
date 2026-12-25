@@ -60,4 +60,4 @@ Exit 0 只表示本脚本的 L2关系项全部成立（且L1无problems），**�
 
 ## 版本与发布
 
-本目录脚本对应 Agent `1.0.0`。改逻辑前先备份样例hash；改后跑 `test_golden_vending.py`；若计数/交叉/hash变化，不能默默改断言——先记录变更理由、更新经验账本与CHANGELOG，再经实际原生验收才能写进accepted记录。
+本目录脚本对应 Agent `1.1.0`（脚本本身自 `1.0.0` 起未改；`1.1.0` 是主线/辅助定位与路由的文档修订）。改逻辑前先备份样例hash；改后跑 `test_golden_vending.py`；若计数/交叉/hash变化，不能默默改断言——先记录变更理由、更新经验账本与CHANGELOG，再经实际原生验收才能写进accepted记录。
