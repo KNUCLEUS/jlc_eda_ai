@@ -4,7 +4,7 @@
 
 ## 1. 四级流水线与命令
 
-以下命令都在仓库根目录或已设置 Python/PYTHONPATH 的环境运行；脚本不依赖 `C:\Users\KUNCLEUS\Desktop\test\docs\msedit.py`。
+以下命令都在仓库根目录或已设置 Python/PYTHONPATH 的环境运行；脚本只依赖随仓库提供的 `sim_backend/multisimforge`。
 
 ```powershell
 # L1 结构检查

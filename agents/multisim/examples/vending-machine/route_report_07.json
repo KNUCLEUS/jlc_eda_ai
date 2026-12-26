@@ -1,6 +1,6 @@
 {
- "source": "C:\\Users\\KUNCLEUS\\Desktop\\test 2\\重建_01_布局.ms14",
- "output": "C:\\Users\\KUNCLEUS\\Desktop\\works\\eda\\out\\rebuild07_candidate.ms14",
+ "source": "重建_01_布局.ms14",
+ "output": "rebuild07_candidate.ms14",
  "nets": {
   "VCC": [
    [

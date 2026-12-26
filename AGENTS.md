@@ -1,43 +1,67 @@
-# AGENTS.md — EDA Agent 入口
+# 嘉立创 EDA 全流程 Agent 入口
 
-本仓库里的工程 Agent **先读规则，再使用软件；先保留原件，再写新文件；写完回读，证据分级。**
+> 先读本页，再按任务读 `agents/` 的专项规则；完整复盘见 `项目经验总结.md`。本文件是导航和硬约束，不再堆叠所有过程日志。
 
-## 项目主线（最高优先级）
+## 1. 定位
 
-**交付主线是 `jlccli` / 嘉立创 EDA 完成的原理图与 PCB。** 从需求到实物的主线是：
-需求 → 网页原理图讲解 → **嘉立创 EDA 原理图 → PCB → 实物**。
+- 公开仓库：`github/` ↔ `https://github.com/KNUCLEUS/jlc_eda_ai`，持续更新；对外只发布可公开内容，必须带话题 `#嘉立创EDA AI生态热身赛`。
+- 本地工作区和过程稿：`jlc_模数电/`、其他本地目录不直接公开。
+- 主线：**嘉立创 EDA 原理图 → PCB → 实物**。CircuitJS、Multisim、Proteus 是辅助仿真验证，不能代替主线交付。
+- 每次按用户当轮范围做：只说某仿真就只做那项；说做硬件工程就先完成原理图和 PCB。能连续完成的一批任务不要每 1～3 条就停下来汇报。
 
-CircuitJS、NI Multisim、Proteus 都是**辅助仿真验证**：用于参数/逻辑/时序的旁证、问题复现和定位；它们不能取代 jlccli 原理图/PCB 作为主交付物，也不能改变任务的验收对象。`agents/multisim/` 的详细复盘是一份“辅助仿真文件可靠性”的专项资产，不是项目主线。
+## 2. 文件怎么找
 
-## 必读顺序
+| 要做什么 | 先读 |
+|---|---|
+| 总规程、权限、证据分级、学习闭环 | `agents/README.md`、`agents/shared/AGENT.md`、`agents/shared/rules/` |
+| 嘉立创 EDA 原理图/PCB（主线） | `agents/easyeda/AGENT.md`、`agents/easyeda/experience/vending-machine-2026-12-25.md`、本目录 `项目经验总结.md` |
+| 改 Multisim `.ms14`、对象关系、可撤销性 | `agents/multisim/AGENT.md` 及 `rules/`、`experience/`、`scripts/` |
+| Proteus / CircuitJS 辅助仿真 | `agents/proteus/README.md` / `agents/circuitjs/README.md` |
+| 给仓库做代码/文档改动 | `github/README.md`、`github/docs/08-工作流程与约束.md`、测试命令见下 |
 
-1. [`agents/README.md`](agents/README.md)：软件地图和任务路由。
-2. [`agents/shared/AGENT.md`](agents/shared/AGENT.md)：所有软件共用的读取、写入、验收、复盘规则。
-3. 按用户任务选择 `agents/<software>/AGENT.md`，再读该目录下的 `rules/`、`experience/` 和 `scripts/README.md`。
+## 3. 硬约束
 
-## 软件边界
+### 证据与停止条件
 
-| 软件 | 目录 | 负责什么 |
-|---|---|---|
-| **嘉立创 EDA / EasyEDA Pro（`jlccli` 主线）** | [`agents/easyeda/`](agents/easyeda/) | **原理图 → PCB 主线交付、CLI 工作流、回读网表/DRC** |
-| NI Multisim 14（辅助） | [`agents/multisim/`](agents/multisim/) | 辅助仿真的 `.ms14` 读取、关系级修复/重建、布线验证 |
-| Proteus（辅助） | [`agents/proteus/`](agents/proteus/) | Proteus 辅助仿真后端与实验规则入口 |
-| CircuitJS（辅助） | [`agents/circuitjs/`](agents/circuitjs/) | 网页仿真与讲解页接入边界 |
-| 跨软件 | [`agents/shared/`](agents/shared/) | 读写契约、证据等级、版本回退、复盘与 manifest 脚本 |
+- 先备份/读源数据，再改工作副本；原件不可变。完成后回读实际对象、网表/DRC、数量、坐标，不能只看命令返回 `ok`。
+- 证据等级：L0 可解析 → L1 静态检查 → L2 关系/网表/几何对账 → L3 真实软件打开或用户验收。上一级不能冒充下一级。
+- `completed + progress:100` 仍可能有 `partial:true`；DRC 0 也可能漏掉单焊盘网络、无实体端口的虚拟网络、板外封装。报告时必须列真实 warning 和未完成项。
+- 真实验收前不得写“完成/可交付”。用户负责的仿真交互测试由用户操作，AI 不重复慢速视觉代测。
 
-## 不可违反的红线
+### 嘉立创 EDA（主线）
 
-- **不覆盖已验证文件。** 修改永远从原始/基线副本派生出新版本。
-- **不把“看起来连上了”当成连接。** 必须检查软件的语义对象关系；在 Multisim 中尤其不能把裸 `CIITLinkComp` 当作完整绑定。
-- **不把静态检查通过当作最终验收。** `problems=0` 只到结构级；实际打开、拖动、撤销、仿真属于原生交互级，必须有真实证据。
-- **不在失败版本上换个名字反复交付。** 失败文件进入历史并记录证据，下次从干净基线重来。
-- **不隐藏 warning。** 交叉、穿符号、超图框等要原样报告；不能宣称“零告警”。
-- **不凭截图猜网表、不凭坐标猜连接。** 读原生对象和引脚绑定。
-- **不把未验证称为已验证。** 用 `L0/L1/L2/L3` 证据等级说话。
-- **不在仓库写 Token、密钥、个人凭据。**
+- 用户指定只用 CLI 时，只通过 `lceda-pro invoke/doc/session` 等 CLI 工作，不切换桌面自动化、不开无头会话、不关闭用户会话。
+- 原理图必须与仿真的逐门画法一致。逻辑门从用户个人库 `*_GATE` 取信号单元和电源单元，禁止整颗封装替代；其他器件优先系统库，换库前经用户同意。
+- 要真实导线，不用网络标签桩/短桩冒充。引脚坐标从运行时读取；避障正交布线，异网不允许重叠或端点碰触，不搞中心星形扇出，不用改名掩盖错连。
+- 同一网络在真实 T 点分线，批量写完再回读网表；以逐引脚成员为准，不能有 `$1N...` 杂网。用户拒绝挤牙膏式分批。
+- PCB 从当前原理图重新同步；逻辑符号数 ≠ 封装数，按位号/封装/焊盘/网络核对。板框默认 ≤100×100mm，最终必须导出实测 mm，并检查每个封装都在板内且没有远离器件区的孤立件。
+- 不要凭文档描述猜坐标方向：`pcb_MathPolygon` 的 `R` 参数和板框实际 bbox 必须用导出 `getAutoRouteJsonFile().boardOutline.bbox` 验证；本轮曾因 Y 方向把板框和铺铜放到错误象限。
+- 自动布局后人工审位置。移器件先删旧走线/铺铜，再改坐标、回读焊盘。布线后检查 `partial`、线/孔数、各网连通和 DRC；约 0.01 的微短线曾导致 `No Connection`。
+- 铺铜先建边框再重建填充，必须回读 `pcb_PrimitivePoured` 的填充；只有 Pour 边框不算。正反两面都要，范围直接与板框一致，GND 实心、不保留孤岛；以铺铜后 DRC 为准。
 
-## 修改本 Agent 知识库
+### Multisim 辅助文件
 
-任何新失败或成功经验，按 [`agents/shared/rules/learning-loop.md`](agents/shared/rules/learning-loop.md) 回写为：一条可检验规则 → 复现脚本/测试 → 经验记录 → CHANGELOG。只增加泛泛建议、不增加可验证条件的改动不算完成。
+- `multisimforge build` 不用于含 74LS 的整机重建；不新加模型、电源、地。只能移动现有模型再连线，按真实 `.ms14` 对象关系写。
+- 删对象必须清全部引用和 RefDes 残留；改 XML 要保持 SPICE 模板换行。外挂脚本只产仿真草图，交付版必须经真实 Multisim 原生“另存为”重建网络/撤销元数据；只 `problems=0` 不够。
+- 用户确认可用的 `.ms14` 是黄金样例，不修改原样。新修改必须再次原生打开/测试；全功能演示未过不能写仿真验收完成。交互测例由用户做时，AI 只给步骤、读结果。
 
-当前 Agent 版本见 [`agents/VERSION`](agents/VERSION)，变更见 [`agents/CHANGELOG.md`](agents/CHANGELOG.md)。
+### 网页、仓库与交付
+
+- 网页模板及仿真布局与嘉立创原理图一致；默认静态讲解，只有用户要求仿真才加载本地 CircuitJS。布局、引线、标签、NC 标记都必须纳入真实 bbox，检查 1440×900 与1920×1080。
+- 代码能少注释就少；必要只用单行。公开文档使用相对路径，不放个人绝对路径、token、聊天原文；仓库更新后核验 commit、测试和远端。
+- 测试：`py -3 tests\run_tests.py`、`tests\test_eprj3.py`、`tests\test_explain.py`。上传优先用 `scripts\publish.ps1`（GitHub API），用户明确授权更新后才上传。
+
+## 4. 当前状态（2026-12-26）
+
+- **数字钟**：讲解网页、Multisim、Proteus、原理图 DRC0、PCB DRC0（99.06×99.06mm，底层 GND 覆铜）、录屏资料已收尾；实物安装孔、丝印、电源/时钟入口、兼容性与上电测试未做。
+- **自动售卖机原理图**：已完成实际整批布线，154 个导线对象、43 网络，148 个物理引脚成员与设计一致，DRC0错误/3条已说明的 warning。4 个外部信号只是虚拟端口，无实体 PCB 连接器。
+- **自动售卖机 Multisim**：`重建_07_层关系重建.ms14` 是用户原生打开的辅助仿真样例；完整功能验收与实物另列，不借旧结论替代。
+- **自动售卖机 PCB**：前一版 DRC0 双面铺铜后被用户指出板框超 100mm、J1 过远、铺铜内缩；随后重置板框为 88.90×77.47mm、把 J1 移到器件区并重布，但 autoroute-7 返回 `partial:true`，最终尚未完成。不得宣称该版 PCB 已交付。
+- 详细状态和复盘见 `项目经验总结.md`；旧版长篇规则已留存 `_archive/AGENTS-2026-12-25-legacy.md`。
+
+## 5. 维护规则
+
+1. 修完问题后把可复用根因补到对应 `agents/<软件>/rules` 或 `experience`，不要只追加到本页。
+2. Rule 必须写：现象 → 根因 → 通用做法 → 验证方法；脚本和成功/失败证据一并保留。
+3. 改 `agents/` 后运行 `py agents\shared\scripts\artifact_manifest.py create agents` 更新 `artifact-manifest.json`，升 `VERSION` 与 `CHANGELOG.md`，再打包。
+4. 上传前跑仓库测试、检查 `git status`、扫描个人路径；更新后用 API 核验 commit、README 话题和远端文件。

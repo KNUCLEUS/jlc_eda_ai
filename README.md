@@ -34,6 +34,7 @@
 - [x] GitHub 仓库、自动上传脚本与 CI
 - [x] `.eprj3` 工程解析（只读：组件/引脚/网络、跨页合并、多部件聚合、`value/footprint`、T 接、电源/网络标签）
 - [x] 边界确认：交互 Web 联动不做，按需求只保留静态讲解模板 + 仿真区
+- [x] Agent 知识库 v1.2.0：按软件拆分的规则、脚本、证据与版本包入库，新增自动售卖机原理图/PCB 经验总结
 - [ ] 全流程一键自动化（当前为 CLI 半自动流程，已录屏跑通仿真 → 原理图 → PCB）
 - [x] 演示视频已录制（覆盖仿真→原理图→PCB 全流程，待补社交平台链接）
 
@@ -112,6 +113,8 @@ py -3 tests\test_explain.py
 ```
 嘉立创/
 ├─ README.md                 # 本文件（中文说明，含比赛话题）
+├─ AGENTS.md                 # 给接续 Agent 的总入口与硬约束
+├─ agents/                   # 按软件拆分的规则、经验、脚本、证据（v1.2.0）
 ├─ LICENSE                   # LGPL-2.1
 ├─ docs/                     # 立项书、验收表、技术方案、演示脚本、复现说明、仿真后端手册
 ├─ sim_backend/              # 仿真后端：CircuitJS 网页端、multisimforge、proteus
@@ -124,7 +127,6 @@ py -3 tests\test_explain.py
 ├─ submissions/              # 外部投稿实例（网页原理图 / 嘉立创原理图 / PCB，PR 审核收录）
 ├─ demo/                     # 演示视频、截图
 ├─ scripts/                  # setup / run / check 脚本
-├─ agents/                   # 按软件分类的 EDA Agent：规则/经验/脚本/回归样例
 ├─ 参赛材料/                  # 提交清单、报名信息
 └─ .github/                  # PR / Issue 模板
 ```
@@ -156,26 +158,8 @@ py -3 tests\test_explain.py
 - [Multisim 仿真后端使用手册](docs/11-Multisim仿真后端使用手册.md)
 - [Proteus 仿真后端使用手册](docs/12-Proteus仿真后端使用手册.md)
 - [Agent 进度与对外使用说明](docs/13-Agent进度与对外使用说明.md)
+- [项目经验总结](docs/14-项目经验总结.md)
 - [仿真后端总览](sim_backend/README.md)
-
-## 按软件分类的 EDA Agent 知识库（新）
-
-> **主线不因新增资料而改变：`jlccli` / 嘉立创 EDA 的原理图和 PCB 是主交付物；CircuitJS、NI Multisim、Proteus 都是辅助仿真验证。** `agents/` 中 Multisim 文档较详细，只是因为它经历了完整的失败/成功专项复盘，不代表它是项目主线。
-
-`agents/` 把本项目真实经验整理成可执行、可验收、可持续改进的 Agent：**共用规则只写一份，软件专用对象模型与写入方式各自分目录**。
-
-- **总入口/主线优先级**：[`AGENTS.md`](AGENTS.md)、[`agents/README.md`](agents/README.md)
-- **嘉立创 EDA / `jlccli` 主线**：[`agents/easyeda/AGENT.md`](agents/easyeda/AGENT.md)、[`README.md`](agents/easyeda/README.md)（原理图→PCB主线、原生写入、回读网表/DRC、既有实测经验）
-- **NI Multisim 14（辅助仿真）**：[`agents/multisim/AGENT.md`](agents/multisim/AGENT.md)
-  - 规则：[`rules/`](agents/multisim/rules/)：原生对象模型、完整读写契约、布线几何、验证发布
-  - 经验：[`experience/case-study.md`](agents/multisim/experience/case-study.md)、[`failure-ledger.md`](agents/multisim/experience/failure-ledger.md)
-  - 可运行脚本：[`scripts/`](agents/multisim/scripts/)（完整关系重建、L1 checker、L2 relationship audit、仿真时间设置）
-  - 用户已确认可用的黄金样例（辅助仿真专项，不是项目主线）：[`重建_07_层关系重建.ms14`](agents/multisim/examples/vending-machine/重建_07_层关系重建.ms14)：146 引脚锚点、161 导线、58 个真 T 接点 owner、43 个新网络节点与网络文字；`problems=0,warnings=1(交叉181),nets=43`
-- **Proteus（辅助仿真）**：[`agents/proteus/README.md`](agents/proteus/README.md)（独立仿真后端入口；不套用Multisim对象格式）
-- **CircuitJS（网页讲解/辅助仿真）**：[`agents/circuitjs/README.md`](agents/circuitjs/README.md)（本地讲解/仿真边界）
-- **跨软件共用规则**：[`agents/shared/AGENT.md`](agents/shared/AGENT.md)（读取前先留证、原件只读、副本写入、重读验收、L0–L3 证据分级、失败入账）
-
-> Multisim 辅助线的专项结论：**几何上画了线、甚至 `problems=0`，不等于原生文件可拖动/可撤销。** 这不是给主线换轨的理由；主线仍用 `jlccli` 交付原理图/PCB，仿真只提供辅助证据。专项检查工具留在 `agents/multisim/scripts/`。
 
 ## 许可证
 

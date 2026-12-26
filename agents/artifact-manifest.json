@@ -4,8 +4,8 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 1522,
-   "sha256": "a4c9ad9e5a350d5b878daddfda18951845d0e2c025421a06e5f69ac80e7be85c"
+   "size": 2365,
+   "sha256": "532a454ca22662e4c396861ede0d74779f2d15fac0a87b92330dbdfdc0638af7"
   },
   {
    "path": "circuitjs/README.md",
@@ -14,8 +14,13 @@
   },
   {
    "path": "easyeda/AGENT.md",
-   "size": 5408,
-   "sha256": "061f08603417aa0144ce2a8d7a0d10c06e093089cb08cf7cef138c80f649a438"
+   "size": 6892,
+   "sha256": "7696c02323502aa0b157d8859a51974eb0448be3bf7a0a689ddc77d777a5555b"
+  },
+  {
+   "path": "easyeda/experience/vending-machine-2026-12-25.md",
+   "size": 11619,
+   "sha256": "ed06198bfb0bac5c4c53ebe9cdb4b542dd8440c1a0b812b7f35b4dc618e4818b"
   },
   {
    "path": "easyeda/README.md",
@@ -39,13 +44,13 @@
   },
   {
    "path": "multisim/examples/vending-machine/audit_06.json",
-   "size": 5748,
-   "sha256": "f86f199ae0a4d20b5b01dc0cb149874c8d6d5f0cdcfef3ea3c6e852a83b36424"
+   "size": 4786,
+   "sha256": "d95bdcd02f8004c564b71a43e3f31c4222214c1ba90ffc6f0d835e2bb3b6f98d"
   },
   {
    "path": "multisim/examples/vending-machine/audit_07.json",
-   "size": 5697,
-   "sha256": "d536e6e7ff608025c4d787aabc0a5aaa8e9bce36af18332a882146e1f67decbd"
+   "size": 4738,
+   "sha256": "aabd34a8125fb3a2a74e0611fcbec774da3941ee6b8810e07c28daaf4eb5f6ec"
   },
   {
    "path": "multisim/examples/vending-machine/README.md",
@@ -54,8 +59,8 @@
   },
   {
    "path": "multisim/examples/vending-machine/route_report_07.json",
-   "size": 30002,
-   "sha256": "1ae325d78974b07c6dea1d91635093867cb310e7ec1bc98981c39e0c570ed778"
+   "size": 29917,
+   "sha256": "5188c9d7f6fe9f35338d1f98b5d3df772705c86a6e201821ae3a55d06b791ef3"
   },
   {
    "path": "multisim/examples/vending-machine/重建_01_布局.ms14",
@@ -104,8 +109,8 @@
   },
   {
    "path": "multisim/rules/04-validation-release.md",
-   "size": 4304,
-   "sha256": "75e8531925aa872f417397bd2cd07a61e3ce17cfcd00eded712ecd41723e67a2"
+   "size": 4385,
+   "sha256": "c3b8da0b2e9841c5012a4da9f5f3060f9a17729087a1d88a93abd2733e88f46b"
   },
   {
    "path": "multisim/scripts/audit_multisim.py",
@@ -144,8 +149,8 @@
   },
   {
    "path": "README.md",
-   "size": 5840,
-   "sha256": "c7a45d3c19fd9723a99fd4bc9eac331f2ac4945b1d09ba39bf8b49300f565e09"
+   "size": 6135,
+   "sha256": "e8b2ff2c25230d68ff76348e98d212bbe455fd3fccd68edf4c7850d0541c063a"
   },
   {
    "path": "shared/AGENT.md",
@@ -190,7 +195,7 @@
   {
    "path": "VERSION",
    "size": 6,
-   "sha256": "1575e1af4a95f12f70b4ee6a6adce8160953d93ea17dc2611b90883ccc3ad3b8"
+   "sha256": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d"
   }
  ]
 }
