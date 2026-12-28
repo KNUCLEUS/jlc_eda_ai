@@ -4,8 +4,18 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 2365,
-   "sha256": "532a454ca22662e4c396861ede0d74779f2d15fac0a87b92330dbdfdc0638af7"
+   "size": 6282,
+   "sha256": "78d91cad5b28af8b1bda731950a8dd643f68a2b488a466f36f14ac943efe0a1a"
+  },
+  {
+   "path": "README.md",
+   "size": 6605,
+   "sha256": "bbf13cfb4da88bdd3250e18580924cc7d56115a57531d0778422c47403b86539"
+  },
+  {
+   "path": "VERSION",
+   "size": 5,
+   "sha256": "0370916a03c617ebcf8071d3d69ff767f5c447c1e8cfd0fb4e26d8b191095665"
   },
   {
    "path": "circuitjs/README.md",
@@ -14,8 +24,13 @@
   },
   {
    "path": "easyeda/AGENT.md",
-   "size": 6892,
-   "sha256": "7696c02323502aa0b157d8859a51974eb0448be3bf7a0a689ddc77d777a5555b"
+   "size": 8855,
+   "sha256": "9f213687d3533a1e1420700f62d3f6bebfb213878cfac8b3d1c4fbbd3d93eb1d"
+  },
+  {
+   "path": "easyeda/README.md",
+   "size": 3634,
+   "sha256": "643b20a79dd703efa96ec58943a958fca83d0650c16a44c6d3fd7ca445e465b1"
   },
   {
    "path": "easyeda/experience/vending-machine-2026-12-25.md",
@@ -23,14 +38,24 @@
    "sha256": "ed06198bfb0bac5c4c53ebe9cdb4b542dd8440c1a0b812b7f35b4dc618e4818b"
   },
   {
-   "path": "easyeda/README.md",
-   "size": 2862,
-   "sha256": "a99f16fb2decd494c44ddea524ae6f16095c5a06944cb7a732ba6050f52ba8c9"
+   "path": "easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md",
+   "size": 9176,
+   "sha256": "fcf24d106123e7fdf5bd1dbb6becf91f5bff598cb8acb1b8b7e8c1c478d8a98a"
+  },
+  {
+   "path": "easyeda/rules/cli-schematic-writeback-and-refresh.md",
+   "size": 8975,
+   "sha256": "f19d5aff65ba805a2f2c56b9e4c7844a042e3465d4d5c2d5963a037939c5bb7a"
   },
   {
    "path": "multisim/AGENT.md",
    "size": 7860,
    "sha256": "6c5cc686b9cde3175e19ca09237f7107b3563ab91eddda473eadff00b63e1b93"
+  },
+  {
+   "path": "multisim/examples/vending-machine/README.md",
+   "size": 3035,
+   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
   },
   {
    "path": "multisim/examples/vending-machine/accepted.json",
@@ -53,11 +78,6 @@
    "sha256": "aabd34a8125fb3a2a74e0611fcbec774da3941ee6b8810e07c28daaf4eb5f6ec"
   },
   {
-   "path": "multisim/examples/vending-machine/README.md",
-   "size": 3035,
-   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
-  },
-  {
    "path": "multisim/examples/vending-machine/route_report_07.json",
    "size": 29917,
    "sha256": "5188c9d7f6fe9f35338d1f98b5d3df772705c86a6e201821ae3a55d06b791ef3"
@@ -78,6 +98,11 @@
    "sha256": "40a7e4628131999310eda7750a10c43b781bbf61a572e6acac609af8b42d15ab"
   },
   {
+   "path": "multisim/experience/README.md",
+   "size": 596,
+   "sha256": "5b4380b73c32c13c8cd2463c0c85baad68d8b1cb2766e8799ba45834fc8dd46c"
+  },
+  {
    "path": "multisim/experience/case-study.md",
    "size": 8298,
    "sha256": "77a25eb1d69b5b8237fbc6b131e831893c601ec840d1ac53501a169d635608a0"
@@ -86,11 +111,6 @@
    "path": "multisim/experience/failure-ledger.md",
    "size": 4365,
    "sha256": "f38df0466885886c6b60599784f29c9f56ed6046877c5ba4dc95552ed5d085b3"
-  },
-  {
-   "path": "multisim/experience/README.md",
-   "size": 596,
-   "sha256": "5b4380b73c32c13c8cd2463c0c85baad68d8b1cb2766e8799ba45834fc8dd46c"
   },
   {
    "path": "multisim/rules/01-object-model.md",
@@ -113,14 +133,14 @@
    "sha256": "c3b8da0b2e9841c5012a4da9f5f3060f9a17729087a1d88a93abd2733e88f46b"
   },
   {
-   "path": "multisim/scripts/audit_multisim.py",
-   "size": 13970,
-   "sha256": "4d0d19f116be86493a0b64d23d410aa66adeea971711a0855f3ab1ff48539ac3"
-  },
-  {
    "path": "multisim/scripts/README.md",
    "size": 4287,
    "sha256": "1ba01e54ab3045609a343350b5528cf8d7f19a97ddd614d713c2944a70e5a6dc"
+  },
+  {
+   "path": "multisim/scripts/audit_multisim.py",
+   "size": 13970,
+   "sha256": "4d0d19f116be86493a0b64d23d410aa66adeea971711a0855f3ab1ff48539ac3"
   },
   {
    "path": "multisim/scripts/rebuild_vending_machine.py",
@@ -146,11 +166,6 @@
    "path": "proteus/README.md",
    "size": 1879,
    "sha256": "4334539be9786d4a881feed90f5b10868cf421d1b52d7fb115e23a9701e8eba8"
-  },
-  {
-   "path": "README.md",
-   "size": 6135,
-   "sha256": "e8b2ff2c25230d68ff76348e98d212bbe455fd3fccd68edf4c7850d0541c063a"
   },
   {
    "path": "shared/AGENT.md",
@@ -191,11 +206,6 @@
    "path": "shared/templates/rule-template.md",
    "size": 866,
    "sha256": "1fe98b34cb1e26809676133dbe7c595832412545d460ad4e0cc315d034508c1c"
-  },
-  {
-   "path": "VERSION",
-   "size": 6,
-   "sha256": "1e5b51cde515396a9fa762909cf8ca6584ccc564b325d2eebeea76175fe95c4d"
   }
  ]
 }

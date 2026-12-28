@@ -2,7 +2,7 @@
 
 > 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
 > 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
-> 当前版本 **1.2.0**：新增嘉立创 EDA CLI 的批量真实导线、板框/封装核对、自动布线与双面铺铜经验。完整项目复盘见 [`experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
+> 当前版本 **1.3.5**：新增嘉立创 EDA CLI 原理图写回/刷新规则与自动售卖机 v8 二维紧凑布局复盘（完整引脚线障碍、每网一个导线组与真实标签、`compact_columns` + `compact_2d` 通用紧凑算法）。完整项目复盘见 [`experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md)、[`experience/vending-machine-schematic-writeback-2026-12-27.md`](easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md) 和仓库 `docs/14-项目经验总结.md`。
 
 ## 项目主线：`jlccli` 原理图 → PCB
 
@@ -34,6 +34,8 @@ agents/
 │  ├─ templates/                   ← 新规则/新教训的固定格式
 │  └─ scripts/artifact_manifest.py ← 给交付物做哈希清单
 ├─ easyeda/README.md               ← 主线：嘉立创 EDA / jlccli 原理图与 PCB
+│  ├─ rules/                       ← CLI 写回/刷新、导线组与标签、引脚障碍、紧凑化规则
+│  └─ experience/                  ← 自动售卖机原理图写回与 v8 二维紧凑复盘
 ├─ multisim/                       ← 辅助仿真专项：有最完整真实正反例
 │  ├─ AGENT.md
 │  ├─ rules/                       ← 对象模型、读写、布线、验收
