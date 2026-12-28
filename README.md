@@ -155,7 +155,7 @@ py -3 tests\test_explain.py
 - [评审要点对照](docs/06-评审要点对照.md)
 - [开发计划](docs/07-开发计划.md)
 - [工作流程与约束](docs/08-工作流程与约束.md)
-- [数据模型与映射算法](docs/09-数据映射算法.md)
+- [数据模型与映射算法](docs/09-数据模型与映射算法.md)
 - [工作日志](docs/10-工作日志.md)
 - [Multisim 仿真后端使用手册](docs/11-Multisim仿真后端使用手册.md)
 - [Proteus 仿真后端使用手册](docs/12-Proteus仿真后端使用手册.md)
