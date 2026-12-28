@@ -1,6 +1,6 @@
 # 嘉立创 EDA 全流程 Agent 入口
 
-> 先读本页，再按任务读 `agents/` 的专项规则；完整复盘见 `项目经验总结.md`。本文件是导航和硬约束，不再堆叠所有过程日志。
+> 先读本页，再按任务读 `agents/` 的专项规则；完整复盘见 `docs/14-项目经验总结.md`。本文件是导航和硬约束，不再堆叠所有过程日志。
 
 ## 1. 定位
 
@@ -14,7 +14,7 @@
 | 要做什么 | 先读 |
 |---|---|
 | 总规程、权限、证据分级、学习闭环 | `agents/README.md`、`agents/shared/AGENT.md`、`agents/shared/rules/` |
-| 嘉立创 EDA 原理图/PCB（主线） | `agents/easyeda/AGENT.md`、`agents/easyeda/experience/vending-machine-2026-12-25.md`、本目录 `项目经验总结.md` |
+| 嘉立创 EDA 原理图/PCB（主线） | `agents/easyeda/AGENT.md`、`agents/easyeda/rules/cli-schematic-writeback-and-refresh.md`、`agents/easyeda/experience/`、`docs/14-项目经验总结.md` |
 | 改 Multisim `.ms14`、对象关系、可撤销性 | `agents/multisim/AGENT.md` 及 `rules/`、`experience/`、`scripts/` |
 | Proteus / CircuitJS 辅助仿真 | `agents/proteus/README.md` / `agents/circuitjs/README.md` |
 | 给仓库做代码/文档改动 | `github/README.md`、`github/docs/08-工作流程与约束.md`、测试命令见下 |
@@ -51,13 +51,13 @@
 - 代码能少注释就少；必要只用单行。公开文档使用相对路径，不放个人绝对路径、token、聊天原文；仓库更新后核验 commit、测试和远端。
 - 测试：`py -3 tests\run_tests.py`、`tests\test_eprj3.py`、`tests\test_explain.py`。上传优先用 `scripts\publish.ps1`（GitHub API），用户明确授权更新后才上传。
 
-## 4. 当前状态（2026-12-26）
+## 4. 当前状态（2026-12-28）
 
 - **数字钟**：讲解网页、Multisim、Proteus、原理图 DRC0、PCB DRC0（99.06×99.06mm，底层 GND 覆铜）、录屏资料已收尾；实物安装孔、丝印、电源/时钟入口、兼容性与上电测试未做。
-- **自动售卖机原理图**：已完成实际整批布线，154 个导线对象、43 网络，148 个物理引脚成员与设计一致，DRC0错误/3条已说明的 warning。4 个外部信号只是虚拟端口，无实体 PCB 连接器。
+- **自动售卖机原理图**：已按 v8 二维紧凑化（scale 1.4、compact-gap 60、compact-iters 4、port-gap 100）写回：41 个非 sheet 单元、43 个单网导线组、43 个网络标签、43 网络，bbox 1795×780（v6 为 2455×1249），总长 42,440，431 段，8,488 单位边，249 交叉，0 失败/0 非法接触/0 body/0 pin intrusion；重开后在线单位边 8,488 与 plan 逐网一致，43 个标签 0 重叠（最小器件净空 25.5，异网导线穿越 8），网表 43 网/148 成员 0 diff、0 `$1N`，DRC 0 error / 3 条原 warning。算法为 `compact_columns` 粗压 + `compact_2d` 刚性组两轴交替分离约束，不读取截图硬编码。4 个外部信号只是虚拟端口，无实体 PCB 连接器。
 - **自动售卖机 Multisim**：`重建_07_层关系重建.ms14` 是用户原生打开的辅助仿真样例；完整功能验收与实物另列，不借旧结论替代。
 - **自动售卖机 PCB**：前一版 DRC0 双面铺铜后被用户指出板框超 100mm、J1 过远、铺铜内缩；随后重置板框为 88.90×77.47mm、把 J1 移到器件区并重布，但 autoroute-7 返回 `partial:true`，最终尚未完成。不得宣称该版 PCB 已交付。
-- 详细状态和复盘见 `项目经验总结.md`；旧版长篇规则已留存 `_archive/AGENTS-2026-12-25-legacy.md`。
+- 详细状态和复盘见 `docs/14-项目经验总结.md`；旧版长篇规则已留存 `_archive/AGENTS-2026-12-25-legacy.md`。
 
 ## 5. 维护规则
 
