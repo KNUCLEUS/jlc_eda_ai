@@ -235,3 +235,39 @@ Proteus 数字门是**零延迟**的：由 "==01 检测" 这类门电路形成�
 - [ ] LED 全部串 330Ω（或不放 LED）
 - [ ] 预置数表与相位灯色一致
 - [ ] 文件名用中文可辨（OK6_红绿灯修正.pdsprj 之类）
+
+---
+
+## 10. AT89C51 单片机交通灯实测（2026-12-29）
+
+本地工作副本：`test/test3/交通灯控制板_Proteus仿真.pdsprj`（不随仓库发布），由 `test/test3/build_traffic.py` 一次生成；固件 `fw/main.c`、`fw/main.hex`，AT89C51 12 MHz。
+
+### 工程组成（40 器件）
+
+- 主控 AT89C51 ×1，7SEG-MPX2-CA 两位共阳数码管 ×2（NS-TIME-1、EW-TIME-1），RESPACK-8 10K 上拉 ×1，RX8 300R 段限流 ×1，12 MHz 晶振 + 30pF ×2，复位 RC（10uF + 10K），去耦 100nF/10uF。
+- 4 个 PNP（SS8550）+ 1K 基极电阻驱动位选 S1~S4；6 路 LED（共阳接 VCC，阴极经 150R 到 P2.0~P2.5）；KEY1~KEY4 接 P3.2~P3.5（当前固件未使用按键）。
+- 实物板上的 CONN-SIL2/4 排针在 Proteus 没有仿真模型，仿真工程不放置，只保留电气等效网络。
+
+### 仿真专用电路与必须固定的模型属性
+
+1. **U1 不接外部 VCC/GND/EA**：Proteus 的 AT89C51 模型自带隐藏 VCC、GND、EA 原语；外接电源端子会报 `[SPICE] singular matrix: check node #Y...b#branch`。去掉后仿真正常启动，EA 默认高电平、固件可运行。
+2. **RP1 设 `MODTYPE=ANALOG`**：RESPACK-8 默认 `DIGITAL` 不能作为 P0 的模拟上拉，P0 浮空会导致显示异常。
+3. **位选下拉 R6~R9 10K**：S1~S4 各对地接 10K，拉低 PNP 关断后的浮空公共极，避免鬼影/乱亮。教材明确标注仅仿真需要、不参与 PCB；转实物板时从 BOM/PCB 删除。
+4. 生成器末尾调用 `configure_power({"GND": 0, "VCC/VDD": 5}, {"VCC": "VCC/VDD"})`；`sim_backend/proteus/vendor/component_codec.py` 已改为写 `SCRIPTS/PWRRAILS.DAT` 时同步把该文件名登记进 `PROJECT.XML` 的 `SCRIPTS/STRING` 列表。
+5. 调用 `build_traffic.py` 前先 `Stop-Process -Name PDS -Force` 关闭旧 Proteus 进程（产物在默认交付路径 `交通灯控制板_Proteus仿真.pdsprj`），再 `Start-Process PDS.EXE '"工程路径"'`。
+
+### 启动与整周期验收
+
+- PDS 启动约 6–10 秒后才加载完成（标题先是工程名，随后 `Loading STARTUP` 结束）；等待 ≥10 秒再发送运行命令 `WM_COMMAND 576`。
+- 运行判据：状态栏出现 `ANIMATING: 00:00:xx.xxxxxx`，无 VSM Debugger / Simulation Errors 弹窗。
+- 按 1 秒间隔抓取 31 帧覆盖完整循环。实测四相位（30 秒循环，倒计时为 NS / EW）：
+
+| 相位 | 主干道 NS | 支干道 EW | 倒计时示例 |
+|---|---|---|---|
+| S0 12 s | 绿灯 | 红灯 | 12/15 → … → 01/04 |
+| S1 3 s | 黄灯 | 红灯 | 03/03 → 02/02 → 01/01 |
+| S2 12 s | 红灯 | 绿灯 | 15/12 → … → 04/01 |
+| S3 3 s | 红灯 | 黄灯 | 03/03 → 02/02 → 01/01 |
+
+- 抓帧中每个相位的两位数字均正确点亮，6 路 LED 的颜色与方向互锁正确；31 帧证据在本地 `test/test3/_dbg/seq_main/montage.png`（不随仓库发布）。
+- 运行中不要发送 `332` 等视图框选命令，也不要在未加载完成时发送命令；缩放只用于事后查看，截图后不要再把视图缩至极小。

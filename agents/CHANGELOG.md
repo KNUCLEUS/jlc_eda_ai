@@ -1,5 +1,11 @@
 # Agent 知识库变更记录
 
+## 1.3.12 — 2026-12-29
+
+- 新增 Proteus 规则 `proteus/rules/at89c51-traffic-sim.md`：AT89C51 隐藏电源原语与外部 VCC/GND/EA 冲突导致 SPICE singular matrix；RESPACK-8 默认 DIGITAL 不提供模拟上拉，需 `MODTYPE=ANALOG`；7SEG-MPX2-CA 位选关断需 10K 下拉且标注仅仿真不参与 PCB；PDS 加载完成后再运行，以状态栏 `ANIMATING` 和按秒整周期抓帧验收。
+- `proteus/README.md` 增加最小验证流程；`sim_backend/proteus/vendor/component_codec.py` 的 `configure_power` 写入 `SCRIPTS/PWRRAILS.DAT` 时同步把文件名登记进 `PROJECT.XML` 的 `SCRIPTS` 列表。
+- 交通灯控制板 Proteus 仿真实测：40 器件（AT89C51、两片两位共阳数码管、6 路 LED、4 键），30 秒四相位循环逐秒抓帧通过，倒计时两位与 LED 相位正确。
+
 ## 1.3.11 — 2026-12-29
 
 - 新增共用规则 `shared/rules/general-engineering-principles.md`：把自研布局/布线/后处理的经验收敛为通用原则——布局与真实对象建模决定上限；硬约束与软目标分开；顺序调度是算法一部分；后处理保持几何/拓扑不变量；原生 DRC/ERC 是最终裁判；回读量化验收；规则写机制、具体数据放经验。
@@ -87,3 +93,5 @@
 - 记录对象关系不变量：引脚锚点、网络节点、连接件、T 接点 owner/member、每网一个网络文字对象、导线 GUID/NetModifier。
 - 收入可运行脚本：整板关系重建、关系审计、结构检查、仿真时间设置、交付 manifest。
 - 收入回归样例：`重建_07_层关系重建.ms14`（161 线 / 58 T / 181 交叉，`problems=0, nets=43`，用户原生验收通过）。
+
+

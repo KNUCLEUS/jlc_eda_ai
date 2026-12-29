@@ -664,7 +664,16 @@ class Circuit:
     def configure_power(self, rails, bindings=None):
         from net_objects import power_rails_bytes
         encoded = power_rails_bytes(rails, bindings or {})
-        self._members = dict(self._members, **{'SCRIPTS/PWRRAILS.DAT': encoded})
+        metadata = ET.fromstring(self._members["PROJECT.XML"])
+        scripts = metadata.find("SCRIPTS")
+        if scripts is None:
+            scripts = ET.SubElement(metadata, "SCRIPTS")
+        if "PWRRAILS.DAT" not in [(item.text or "") for item in scripts.findall("STRING")]:
+            ET.SubElement(scripts, "STRING").text = "PWRRAILS.DAT"
+        self._members = dict(self._members, **{
+            "SCRIPTS/PWRRAILS.DAT": encoded,
+            "PROJECT.XML": ET.tostring(metadata, encoding="utf-8", xml_declaration=True),
+        })
         return self
 
     def power_rails(self):

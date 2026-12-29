@@ -2,7 +2,7 @@
 
 > 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
 > 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
-> 当前版本 **1.3.11**：新增共用工程算法与规则沉淀原则 `shared/rules/general-engineering-principles.md`；嘉立创 EDA CLI 主线已补齐自研布局布线、双面 GND 铺铜、几何与 DRC 验收经验。完整项目复盘见 [`easyeda/experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
+> 当前版本 **1.3.12**：新增 Proteus 单片机/多路复用数码管规则 `proteus/rules/at89c51-traffic-sim.md`（隐藏电源冲突、模拟上拉、位选下拉、启动等待与整周期验收）；共用工程算法与规则沉淀原则 `shared/rules/general-engineering-principles.md`；嘉立创 EDA CLI 主线已补齐自研布局布线、双面 GND 铺铜、几何与 DRC 验收经验。完整项目复盘见 [`easyeda/experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
 
 ## 项目主线：`jlccli` 原理图 → PCB
 
@@ -16,7 +16,7 @@
 | 修一份 `.ms14`：引号、网络、导线、T 接点、撤销崩溃 | [`multisim/AGENT.md`](multisim/AGENT.md) | `multisim/scripts/`，尤其是 `rebuild_vending_machine.py`、`audit_multisim.py` |
 | Multisim 模拟时间/交互仿真设置 | [`multisim/rules/04-validation-release.md`](multisim/rules/04-validation-release.md) | `set_simulation_time.py` |
 | 判断一份 Multisim 文件到底能不能交 | [`shared/rules/evidence-and-acceptance.md`](shared/rules/evidence-and-acceptance.md) + Multisim 验证规则 | `verify_multisim.py` + `audit_multisim.py` + 用户原生操作 |
-| Proteus 辅助仿真 | [`proteus/README.md`](proteus/README.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
+| Proteus 辅助仿真（含 AT89C51 单片机） | [`proteus/README.md`](proteus/README.md) + [`proteus/rules/at89c51-traffic-sim.md`](proteus/rules/at89c51-traffic-sim.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
 | CircuitJS 网页讲解/辅助仿真 | [`circuitjs/README.md`](circuitjs/README.md) | `templates/gate-template.html`、`lib/circuitjs/` |
 | 想新增一条经验或一个脚本 | [`shared/rules/learning-loop.md`](shared/rules/learning-loop.md) | [`shared/templates/lesson-template.md`](shared/templates/lesson-template.md) |
 | 自研算法/后处理/规则沉淀的通用原则 | [`shared/rules/general-engineering-principles.md`](shared/rules/general-engineering-principles.md) | 先按原则归纳机制，再落到具体软件规则与经验证据 |

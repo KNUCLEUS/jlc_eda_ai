@@ -4,8 +4,8 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 10415,
-   "sha256": "46a8ca9db0f5425492562ad579d540ce6bca4e411243c5c8b2d68ab5bb53c9ea"
+   "size": 11246,
+   "sha256": "7a0c79d7475bef403780836c0600cc8e7d6d233a32e86adc4f950f676bbcd037"
   },
   {
    "path": "circuitjs/README.md",
@@ -159,13 +159,18 @@
   },
   {
    "path": "proteus/README.md",
-   "size": 1879,
-   "sha256": "4334539be9786d4a881feed90f5b10868cf421d1b52d7fb115e23a9701e8eba8"
+   "size": 2451,
+   "sha256": "3128504be478b1afaa54ca2081dffe7563b6c2e7d300899551822bbfe20696be"
+  },
+  {
+   "path": "proteus/rules/at89c51-traffic-sim.md",
+   "size": 3448,
+   "sha256": "8c8a5eb6c376a7fd198292b998df2e27a1c65a1a7c72e3d009145bcc3b00a411"
   },
   {
    "path": "README.md",
-   "size": 6708,
-   "sha256": "5a8786b0c0d6370b5dbcdc1387da690a3649ebef25a07238cf04cb20af8c6c71"
+   "size": 6991,
+   "sha256": "e2b688cb6188749c2e1eca668cd6faac948bc9491e5b6ecf6dd032513ea4d332"
   },
   {
    "path": "shared/AGENT.md",
@@ -214,8 +219,8 @@
   },
   {
    "path": "VERSION",
-   "size": 7,
-   "sha256": "793de7b6d4c7a5d8dc78b85c58824834f38880e82eb46bf6572fa601c4231503"
+   "size": 6,
+   "sha256": "bf1f190e27b5d07b5776866157eeeddd64d0edaef09075ed4c9355f6170d49ec"
   }
  ]
 }
