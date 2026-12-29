@@ -69,7 +69,7 @@
 
 ## 8. 扩展与复盘
 
-- 本目录的专用规则、经验、脚本以后新增在 `rules/`、`experience/`、`scripts/`；通用读写/证据/学习闭环不改写，直接引用 `shared/rules/`。
+- 本目录的专用规则、经验、脚本以后新增在 `rules/`、`experience/`、`scripts/`；通用读写/证据/学习闭环和工程算法原则不改写，直接引用 `shared/rules/`（算法与规则沉淀原则见 `../shared/rules/general-engineering-principles.md`）。
 - 新主线实测结果（成功或失败）必须写到 `agents/easyeda/experience/`，并把可复现Drc/网表检查纳入脚本或回归，不要只留在聊天记录里。
 
 ## 9. CLI 实测补充（2026-12-25，自动售卖机项目）
@@ -82,14 +82,4 @@
 4. **布局**：自动布局后复审位置，孤立连接器要移回器件区；移件前清旧走线/铺铜，移后回读焊盘坐标。
 5. **布线**：作业 `state:completed, progress:100` 可能是 `partial:true`，必须再看 counts/DRC。约 0.01 的浮点微短线会报 `No Connection`，对齐或补铜后复验。
 6. **铺铜**：创建 Pour 只是边界。回读 `pcb_PrimitivePoured.getAll()`，两层都要有填充；区域直接与板框同界，实心、不留孤岛，铺后再 DRC。
-7. **状态**：自动售卖机原理图已实测完成；PCB 紧凑重布线未闭环，只能如实记录未完成，不能用旧版 DRC0 或黄金仿真文件代替。
-
-## 10. 原理图写回、标签与二维紧凑补充（2026-12-28）
-
-完整规则见 [`rules/cli-schematic-writeback-and-refresh.md`](rules/cli-schematic-writeback-and-refresh.md)，复盘见 [`experience/vending-machine-schematic-writeback-2026-12-27.md`](experience/vending-machine-schematic-writeback-2026-12-27.md)。
-
-1. **导线组与标签**：同一网络全部分支折线一次写入同一个导线组、只写一次 `net`，每网只生成 1 个真实标签；不删除同网标签（会浮空 `$1N`）、不叠标签（拖线冒同名标签）。用 `updateNetLabel` 移动唯一标签并按净空/碰撞打分选点。
-2. **完整引脚线障碍**：所有引脚的 `body edge → pin tip` 引脚线（半宽 2.5）均加入 blocked，只留 `tip → escape` 15 单位走廊；plan 的 `pin_intrusions`、`body_intrusions` 必须为 0，写回后按 5 单位展开 `getState_Line()` 做逐网单位边对账。
-3. **刷新顺序**：先移动全部器件 → 删旧导线/写新导线 → `save → closeDocument → openDocument → waitForDocumentReady` → 重定位标签；不要在中间状态刷新做 DRC 验收。
-4. **二维紧凑算法**：`unit_footprint` 含本体+完整引脚+出线走廊；同器件拆分单元按 `#` 前基名做刚性组；`compact_columns` 粗压列间距，`compact_2d` 交替做垂直/水平分离约束（DAG 最长路、约束连通分量保持原中心均值、5 单位网格吸附、重叠时 gap+5 重试）；端口按 hots pin 就近吸附。不读取截图硬编码。
-5. **自动售卖机 v8 实测**：41 个非 sheet 单元、43 个单网导线组、43 个标签、43 网络，bbox 1795×780（v6 2455×1249，面积 −53.6%），总长 42,440，8,488 单位边，249 交叉，152/152 连通、0 入侵；43 个标签 0 重叠、最小器件净空 25.5、异网导线穿越 8；Protel2 网表 43 网/148 成员 0 diff、0 `$1N`，DRC 0 error + 原 3 条 warning。PCB 尚未按 v8 同步重排。
+7. **状态**：自动售卖机原理图已实测完成；PCB 自研布局布线+双面 GND 铺铜+在线 DRC0 已完成，最新结果与人工验收边界见 [`rules/pcb-self-layout-routing.md`](rules/pcb-self-layout-routing.md) 和 [`experience/vending-machine-2026-12-25.md`](experience/vending-machine-2026-12-25.md)。

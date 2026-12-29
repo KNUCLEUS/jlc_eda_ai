@@ -2,7 +2,7 @@
 
 > 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
 > 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
-> 当前版本 **1.3.5**：新增嘉立创 EDA CLI 原理图写回/刷新规则与自动售卖机 v8 二维紧凑布局复盘（完整引脚线障碍、每网一个导线组与真实标签、`compact_columns` + `compact_2d` 通用紧凑算法）。完整项目复盘见 [`experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md)、[`experience/vending-machine-schematic-writeback-2026-12-27.md`](easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md) 和仓库 `docs/14-项目经验总结.md`。
+> 当前版本 **1.3.11**：新增共用工程算法与规则沉淀原则 `shared/rules/general-engineering-principles.md`；嘉立创 EDA CLI 主线已补齐自研布局布线、双面 GND 铺铜、几何与 DRC 验收经验。完整项目复盘见 [`easyeda/experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
 
 ## 项目主线：`jlccli` 原理图 → PCB
 
@@ -19,6 +19,7 @@
 | Proteus 辅助仿真 | [`proteus/README.md`](proteus/README.md) | 仓库内 `sim_backend/proteus`、`docs/12` |
 | CircuitJS 网页讲解/辅助仿真 | [`circuitjs/README.md`](circuitjs/README.md) | `templates/gate-template.html`、`lib/circuitjs/` |
 | 想新增一条经验或一个脚本 | [`shared/rules/learning-loop.md`](shared/rules/learning-loop.md) | [`shared/templates/lesson-template.md`](shared/templates/lesson-template.md) |
+| 自研算法/后处理/规则沉淀的通用原则 | [`shared/rules/general-engineering-principles.md`](shared/rules/general-engineering-principles.md) | 先按原则归纳机制，再落到具体软件规则与经验证据 |
 
 ## 目录
 
@@ -31,11 +32,10 @@ agents/
 │  ├─ rules/reading-writing-contract.md
 │  ├─ rules/evidence-and-acceptance.md
 │  ├─ rules/learning-loop.md
+│  ├─ rules/general-engineering-principles.md
 │  ├─ templates/                   ← 新规则/新教训的固定格式
 │  └─ scripts/artifact_manifest.py ← 给交付物做哈希清单
 ├─ easyeda/README.md               ← 主线：嘉立创 EDA / jlccli 原理图与 PCB
-│  ├─ rules/                       ← CLI 写回/刷新、导线组与标签、引脚障碍、紧凑化规则
-│  └─ experience/                  ← 自动售卖机原理图写回与 v8 二维紧凑复盘
 ├─ multisim/                       ← 辅助仿真专项：有最完整真实正反例
 │  ├─ AGENT.md
 │  ├─ rules/                       ← 对象模型、读写、布线、验收
@@ -47,13 +47,14 @@ agents/
 └─ circuitjs/README.md             ← 辅助仿真：CircuitJS 入口
 ```
 
-## 最重要的五条（完整版在 shared）
+## 最重要的六条（完整版在 shared）
 
 1. **原件是证据，不是草稿。** 先在只读副本上解析并记 hash；新文件另起名称，失败文件只进历史，不回写成功版。
 2. **几何正确 ≠ 原生对象正确。** 看起来连到引脚的折线，可能只是裸 `CIITLinkComp`；引脚连接件、锚点、节点、导线、T 接点都要形成双向闭环。
 3. **静态检查通过 ≠ 可撤销。** `problems=0` 只说明检查器能重建连通图；L3 必须由真实软件里的移动/撤销/仿真给出证据。
 4. **失败要留下信息。** 记录版本、症状、静态数据、根因假设、排除方法和下一次具体改动；不要在同一坏方案上换皮。
 5. **经验要能变成检查。** 新教训必须落到一条规则、一个脚本/回归断言或一个明确的用户验收步骤，否则只是故事。
+6. **规则写机制，证据留项目。** 算法与后处理问题按 `general-engineering-principles.md` 归纳为可迁移原则；具体坐标、参数和单次结果放经验文件。
 
 ## 证据等级一眼懂
 

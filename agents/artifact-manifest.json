@@ -4,18 +4,8 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 6282,
-   "sha256": "78d91cad5b28af8b1bda731950a8dd643f68a2b488a466f36f14ac943efe0a1a"
-  },
-  {
-   "path": "README.md",
-   "size": 6605,
-   "sha256": "bbf13cfb4da88bdd3250e18580924cc7d56115a57531d0778422c47403b86539"
-  },
-  {
-   "path": "VERSION",
-   "size": 5,
-   "sha256": "0370916a03c617ebcf8071d3d69ff767f5c447c1e8cfd0fb4e26d8b191095665"
+   "size": 10415,
+   "sha256": "46a8ca9db0f5425492562ad579d540ce6bca4e411243c5c8b2d68ab5bb53c9ea"
   },
   {
    "path": "circuitjs/README.md",
@@ -24,38 +14,38 @@
   },
   {
    "path": "easyeda/AGENT.md",
-   "size": 8854,
-   "sha256": "77365c22a9e19a590b75e339654b2d676bc042fc15da4fe8bee2d85f55b0f165"
-  },
-  {
-   "path": "easyeda/README.md",
-   "size": 3633,
-   "sha256": "ca93b27451936fc7b51e3b8f5fef221e0d9912b084db801932ecf58f040f02c1"
+   "size": 7155,
+   "sha256": "a5d3ff0328ea252cbd029c3d2680efc59d8f08b95941af8e7726b7eb0343a9c4"
   },
   {
    "path": "easyeda/experience/vending-machine-2026-12-25.md",
-   "size": 11619,
-   "sha256": "ed06198bfb0bac5c4c53ebe9cdb4b542dd8440c1a0b812b7f35b4dc618e4818b"
+   "size": 14773,
+   "sha256": "14a9890dfa0b40cc13fa4d5a74b0b3bdb5ee1f7840d4fd23b84e3b1ee010aa8d"
   },
   {
    "path": "easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md",
-   "size": 9176,
-   "sha256": "fcf24d106123e7fdf5bd1dbb6becf91f5bff598cb8acb1b8b7e8c1c478d8a98a"
+   "size": 9146,
+   "sha256": "5c5c47ade5260c5bb67dea5f7cd2e184dec8e91f60514094ce72e4918f540084"
+  },
+  {
+   "path": "easyeda/README.md",
+   "size": 2862,
+   "sha256": "a99f16fb2decd494c44ddea524ae6f16095c5a06944cb7a732ba6050f52ba8c9"
   },
   {
    "path": "easyeda/rules/cli-schematic-writeback-and-refresh.md",
-   "size": 8975,
-   "sha256": "f19d5aff65ba805a2f2c56b9e4c7844a042e3465d4d5c2d5963a037939c5bb7a"
+   "size": 11870,
+   "sha256": "665a9a87763f09d329ed6ed53c5847693d67e60155e78834d75942b12738450c"
+  },
+  {
+   "path": "easyeda/rules/pcb-self-layout-routing.md",
+   "size": 10613,
+   "sha256": "ea0af63a84ac2d7278a1c4c7b5f509161a015eeea4fb7b1642f89fd3d61d62fb"
   },
   {
    "path": "multisim/AGENT.md",
    "size": 7860,
    "sha256": "6c5cc686b9cde3175e19ca09237f7107b3563ab91eddda473eadff00b63e1b93"
-  },
-  {
-   "path": "multisim/examples/vending-machine/README.md",
-   "size": 3035,
-   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
   },
   {
    "path": "multisim/examples/vending-machine/accepted.json",
@@ -78,6 +68,11 @@
    "sha256": "aabd34a8125fb3a2a74e0611fcbec774da3941ee6b8810e07c28daaf4eb5f6ec"
   },
   {
+   "path": "multisim/examples/vending-machine/README.md",
+   "size": 3035,
+   "sha256": "b262d84766286d3928e420841d22de9a9ae9e4d42129399176733a4d01857acc"
+  },
+  {
    "path": "multisim/examples/vending-machine/route_report_07.json",
    "size": 29917,
    "sha256": "5188c9d7f6fe9f35338d1f98b5d3df772705c86a6e201821ae3a55d06b791ef3"
@@ -98,11 +93,6 @@
    "sha256": "40a7e4628131999310eda7750a10c43b781bbf61a572e6acac609af8b42d15ab"
   },
   {
-   "path": "multisim/experience/README.md",
-   "size": 596,
-   "sha256": "5b4380b73c32c13c8cd2463c0c85baad68d8b1cb2766e8799ba45834fc8dd46c"
-  },
-  {
    "path": "multisim/experience/case-study.md",
    "size": 8298,
    "sha256": "77a25eb1d69b5b8237fbc6b131e831893c601ec840d1ac53501a169d635608a0"
@@ -111,6 +101,11 @@
    "path": "multisim/experience/failure-ledger.md",
    "size": 4365,
    "sha256": "f38df0466885886c6b60599784f29c9f56ed6046877c5ba4dc95552ed5d085b3"
+  },
+  {
+   "path": "multisim/experience/README.md",
+   "size": 596,
+   "sha256": "5b4380b73c32c13c8cd2463c0c85baad68d8b1cb2766e8799ba45834fc8dd46c"
   },
   {
    "path": "multisim/rules/01-object-model.md",
@@ -133,14 +128,14 @@
    "sha256": "c3b8da0b2e9841c5012a4da9f5f3060f9a17729087a1d88a93abd2733e88f46b"
   },
   {
-   "path": "multisim/scripts/README.md",
-   "size": 4287,
-   "sha256": "1ba01e54ab3045609a343350b5528cf8d7f19a97ddd614d713c2944a70e5a6dc"
-  },
-  {
    "path": "multisim/scripts/audit_multisim.py",
    "size": 13970,
    "sha256": "4d0d19f116be86493a0b64d23d410aa66adeea971711a0855f3ab1ff48539ac3"
+  },
+  {
+   "path": "multisim/scripts/README.md",
+   "size": 4287,
+   "sha256": "1ba01e54ab3045609a343350b5528cf8d7f19a97ddd614d713c2944a70e5a6dc"
   },
   {
    "path": "multisim/scripts/rebuild_vending_machine.py",
@@ -168,9 +163,14 @@
    "sha256": "4334539be9786d4a881feed90f5b10868cf421d1b52d7fb115e23a9701e8eba8"
   },
   {
+   "path": "README.md",
+   "size": 6708,
+   "sha256": "5a8786b0c0d6370b5dbcdc1387da690a3649ebef25a07238cf04cb20af8c6c71"
+  },
+  {
    "path": "shared/AGENT.md",
-   "size": 6827,
-   "sha256": "bbbe0d8d6ef4072f122dc36036ccf05875ae616b9d23654686c14acb2ffebb57"
+   "size": 7041,
+   "sha256": "fabf3643abf1c224382f5227468190d2c52c0a957b46367e98104b6c4fce4b3f"
   },
   {
    "path": "shared/README.md",
@@ -181,6 +181,11 @@
    "path": "shared/rules/evidence-and-acceptance.md",
    "size": 2705,
    "sha256": "5da8354b5571f27531ded19642898691b38e045483d782927886c6d898b2a859"
+  },
+  {
+   "path": "shared/rules/general-engineering-principles.md",
+   "size": 2505,
+   "sha256": "4f09debf2890076fcdc3bad971d0403b19a29e57976ee4f4612402b41e72ea2d"
   },
   {
    "path": "shared/rules/learning-loop.md",
@@ -206,6 +211,11 @@
    "path": "shared/templates/rule-template.md",
    "size": 866,
    "sha256": "1fe98b34cb1e26809676133dbe7c595832412545d460ad4e0cc315d034508c1c"
+  },
+  {
+   "path": "VERSION",
+   "size": 7,
+   "sha256": "793de7b6d4c7a5d8dc78b85c58824834f38880e82eb46bf6572fa601c4231503"
   }
  ]
 }

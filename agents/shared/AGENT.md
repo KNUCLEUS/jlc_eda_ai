@@ -82,6 +82,7 @@ INTAKE 读需求与现有证据
 ## 7. 反馈与改进
 
 - 新教训用 [`templates/lesson-template.md`](templates/lesson-template.md)；新规则用 [`templates/rule-template.md`](templates/rule-template.md)。
+- 工程算法、后处理和规则沉淀的通用原则见 [`rules/general-engineering-principles.md`](rules/general-engineering-principles.md)；先按机制归纳，再关联到具体软件的规则与脚本。
 - 每次更新 `../CHANGELOG.md` 和 `../VERSION`；关联脚本在 `scripts/README.md` 标清版本与输入输出。
 - 必须能指出：这条经验改变了哪一步动作/哪个测试？如果答不出，就还没沉淀成经验。
 - 不追求“永远不再失败”；追求失败可复现、可定位、不会以已验证版本的名义再次交付。

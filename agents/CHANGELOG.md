@@ -1,24 +1,57 @@
 # Agent 知识库变更记录
 
+## 1.3.11 — 2026-12-29
+
+- 新增共用规则 `shared/rules/general-engineering-principles.md`：把自研布局/布线/后处理的经验收敛为通用原则——布局与真实对象建模决定上限；硬约束与软目标分开；顺序调度是算法一部分；后处理保持几何/拓扑不变量；原生 DRC/ERC 是最终裁判；回读量化验收；规则写机制、具体数据放经验。
+- `shared/AGENT.md`、`AGENTS.md`、`easyeda/AGENT.md`、`项目经验总结.md` 接入该通用原则；`easyeda/rules/pcb-self-layout-routing.md` 去掉通用条款中的项目参数与坐标，把具体数字统一保留在文末实测；同步自动售卖机 PCB 当前状态与经验证据。
+## 1.3.10 — 2026-12-29
+
+- 嘉立创 PCB 规则新增“走线要直，不能阶梯式碎折线”与“自动泪滴与过孔间距”：八方向 A* 加入 `TURN_PENALTY=90`，用 `short VCC,RETURN,SEL2 ANY_SEL` 优先直线网络；SMD 焊盘内过孔改吸附真实中心，重接走线时禁止留下 2–3mil 微段造成 90°；粗电源线避免在过孔旁做 T 型汇合产生自动泪滴。
+- 自动售卖机 PCB 重布后：270 计划轨变 273 线（顶层140/底层133；10mil 227/20mil 46）、35 过孔（8 个 SMD 焊盘内过孔中心偏差0）、双面 GND 填充108/95，DRC total 0；非45°线段0、2度转弯>45°0（最大45°）、三岔分支<45°0。
+
+## 1.3.9 — 2026-12-29
+
+- 嘉立创 PCB 规则新增“SMD 焊盘内换层过孔回到焊盘中心”：`snap_pad_vias.py` 吸附最近 10mil 网格点并用 45°/正交段接回原走线；记录吸附后间距冲突通过平移邻近异网平行段解决。
+- 自动售卖机 PCB 重铺后：580 线（顶层317/底层263；10mil 474/20mil 106）、45 过孔（7 个焊盘内过孔中心偏差≤0.3mil）、双面 GND 填充105/95、DRC total 0、45°及分支夹角校验通过。
+
+## 1.3.8 — 2026-12-29
+
+- 嘉立创 PCB 规则新增“阻容行列对齐并给铺铜回流留通道”：按封装 bbox + ≥1.6mm 净空取行列间距（不只看焊盘中心距），后处理统一方向、删旧线/铺铜再重跑 45° 八方向 A*；记录默认布线顺序失败时将 `VCC,RETURN` 提前。
+- 自动售卖机 PCB 重排后：575 线（顶层317/底层258；10mil 469/20mil 106）、45 过孔、双面同板框 GND 铺铜（顶层105/底层95 填充区），在线 DRC total 0，线段 0/45°、2 度转弯≤45°、三岔分支无<45°夹角。
+
+## 1.3.7 — 2026-12-29
+
+- 嘉立创 PCB 规则新增“禁止直角走线”：自研 A* 改为带来向状态的八方向扩展（只允许直行或±45°转向），对斜向步骤的两个侧邻格使用按 G/√2 加严的障碍表；失败网络按优先顺序重跑。
+- 自动售卖机 PCB 在线重布后 485 线（顶层302/底层183；10mil372/20mil113）、27 过孔、双面同板框 GND 铺铜（顶层105/底层99 填充区），在线 DRC total 0；回读线段方向均 0/45°倍数、2 度连接点无 >45° 转弯。
+# Agent 知识库变更记录
+
+## 1.3.6 — 2026-12-29
+
+- 新增嘉立创 PCB 自研布局布线规则 `easyeda/rules/pcb-self-layout-routing.md`：真实焊盘几何建模（含无网络焊盘障碍）、线宽/过孔感知的 10mil 网格双层 A*、双面同板框 GND 铺铜与孤岛 GND 过孔补强；记录 autoRoute JSON path 非真实铜皮等根因。
+- 自动售卖机 PCB 在线自研布局布线首次达到 DRC total 0：88.90×77.47mm、32 封装、529 线（10mil 403/20mil 126）、31 过孔、2 个 GND Pour 源、顶层104/底层92 填充区；尚待用户界面人工验收。
+# Agent 知识库变更记录
+
 ## 1.3.5 — 2026-12-28
 
 - 嘉立创原理图规则新增“二维紧凑化（列压缩后仍空旷的通用处理）”：按 `#` 基名把 `#L/#P` 拆分的符号做刚性组，footprint 取成员并集；`compact_columns` 粗压后由 `compact_2d` 交替做垂直/水平分离约束（DAG 最长路、约束连通分量保中心均值平移、5 单位网格吸附、取整重叠 gap+5 重试）；默认平衡参数 `compact-gap=60, compact-iters=4`。
 - 自动售卖机 v8 最终写回：41 个非 sheet 单元 / 43 个单网导线组 / 43 个标签 / 43 网络，bbox 1795×780（v6 2455×1249，面积 −53.6%），总长 42,440，431 段，8,488 单位边，249 交叉，152/152 连通、0 失败/0 非法接触/0 body/0 pin intrusion；在线单位边 8,488 与 plan 逐网 0 diff，43 个标签 0 重叠、最小器件净空 25.5、异网导线穿越 8，Protel2 网表 43 网/148 成员 0 diff、0 `$1N`，DRC 0 error + 保持原类型与原受影响引脚的 3 条 warning。
-- 更新 `docs/布局布线算法研究.md`（v8 算法/参数扫描/指标/复现）、`AGENTS.md`、项目经验总结、写回规则与经验，`choose_labels.py` 输入统一为 `audit/net_attrs_raw.json`；记录 `layout_route_plan_v6.json` / `v7_dense.json` / `v8.json` 与 `apply_payload_v8.json` 备份。
+- 更新 `docs/布局布线算法研究.md`（v8 算法/参数扫描/指标/复现）、`AGENTS.md`、`项目经验总结.md`、写回规则与经验、`choose_labels.py` 输入统一为 `audit/net_attrs_raw.json`；记录 `layout_route_plan_v6.json` / `v7_dense.json` / `v8.json` 与 `apply_payload_v8.json` 备份。
 
 ## 1.3.4 — 2026-12-28
 
-- 嘉立创原理图规则补充“紧凑化布局与端口就近吸附”：用完整 footprint 分列压缩列间空白（`--compact-gap`），网络端子按 hots pin 就近吸附（`--port-gap`），不靠缩小 scale/xscale；记录先移器件→再写导线→最后刷新验收的顺序约束、`getState_Line()` 返回 4 数字线段列表的在线单位边对账法、PNG 导出与 plan 的 Y 反向映射校准。
+- 嘉立创原理图规则新增“紧凑化布局与端口就近吸附”：用完整 footprint 分列压缩列间空白（`--compact-gap`），网络端子按 hots pin 就近吸附（`--port-gap`），不再靠缩小 scale / xscale；记录先移器件→再写导线→最后刷新验收的顺序约束、`getState_Line()` 返回 4 数字线段列表的在线单位边对账法、PNG 导出与 plan 的 Y 反向映射校准。
 - 自动售卖机 v6 最终写回：scale 1.4 + compact-gap 50 + port-gap 100，bbox 2455×1249（v5 3275×1400，宽 −25.0%），总长 52,600，382 段，185 交叉，0 body/pin intrusion；43 个单网导线组 / 43 个标签 / 43 网，在线 10,520 单位边与 plan 逐网一致，网表 148 成员 0 diff、0 `$1N`，DRC 0 error + 3 条原 warning。
+- 新增 `jlc_模数电/projects/vending-machine/scripts/choose_labels.py`（标签重定位），同步 `docs/布局布线算法研究.md`、写回规则/经验、`AGENTS.md` 与 `项目经验总结.md`，预览和网表快照更新到 v6。
 
 ## 1.3.3 — 2026-12-28
 
 - 修正嘉立创原理图网络标签规则：`SCH_SourcePrimitiveWire.add` 的 `line` 支持折线数组，把同一网络的全部分支写入同一个导线组、只写一次 `net`，使每网只生成 1 个真实标签；不再用删除重复标签或把多个标签叠到同一锚点的做法，解决拖动导线时冒出同名标签、标签看似来自别根导线的问题。
-- 更新自动售卖机最终写回记录：在线工程从 175 个导线组改为 43 个单网导线组（每网 1 个导线组、1 个标签、1 个锚点），几何 389 合并段/65,635 长不变，网表 0 diff、0 `$1N`、DRC 0 error + 3 原 warning；同步写回规则、复盘与预览。
+- 更新自动售卖机最终写回记录：在线工程从 175 个导线组改为 43 个单网导线组（每网 1 个导线组、1 个标签、1 个锚点），几何 389 合并段/65,635 长不变，网表 0 diff、0 `$1N`、DRC 0 error + 3 原 warning；同步 `docs/布局布线算法研究.md`、`audit/apply_payload_v5.json` 和预览。
 
 ## 1.3.2 — 2026-12-27
 
 - 嘉立创原理图布线障碍规则补充：所有引脚的 body edge→pin tip 完整引脚线必须加入 blocked（仅保留 tip→escape 15 单位走廊），并输出 `pin_intrusions`/`pin_intrusion_pairs` 校验；修正 S7/S8/S9 开关外框后完成 v4 写回（175 导线组、43 网、389 合并段、0 body/pin intrusion、网表 0 diff、DRC 0 error + 3 原 warning）。
+- 同步更新自动售卖机写回复盘与 `docs/布局布线算法研究.md` 的最终指标、预览和标签锚点记录。
 
 ## 1.3.1 — 2026-12-27
 
@@ -26,8 +59,8 @@
 
 ## 1.3.0 — 2026-12-27
 
-- 新增 `easyeda/rules/cli-schematic-writeback-and-refresh.md`：嘉立创 CLI 导线组逐组写 `net`、Source 写入后保存重开刷新画布绑定、网络标签用 `updateNetLabel` 重排。
-- 新增 `easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md`：自动售卖机真实外框方案写回与标签重排复盘。
+- 新增 `easyeda/rules/cli-schematic-writeback-and-refresh.md`：嘉立创 CLI 导线组逐组写 `net`、Source 写入后保存重开刷新画布绑定、网络标签用 `updateNetLabel` 重排并允许同网标签跨同网导线段布置。
+- 新增 `easyeda/experience/vending-machine-schematic-writeback-2026-12-27.md`：自动售卖机真实外框方案写回、174 个导线组、网表 0 diff / DRC 0 error 与标签重排复盘。
 
 ## 1.2.0 — 2026-12-26
 
