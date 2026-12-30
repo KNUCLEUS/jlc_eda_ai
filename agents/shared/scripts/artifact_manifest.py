@@ -34,9 +34,17 @@ def digest(p):
     return h.hexdigest()
 
 
+def is_under(path, root):
+    try:
+        path.relative_to(root)
+        return True
+    except ValueError:
+        return False
+
+
 def build(root, manifest=None):
     skip = set()
-    if manifest is not None and manifest.is_relative_to(root):
+    if manifest is not None and is_under(manifest, root):
         skip.add(manifest.relative_to(root).as_posix())
     entries = [{"path": rel, "size": p.stat().st_size, "sha256": digest(p)} for rel, p in files_under(root, skip)]
     return {"schema": 1, "root_name": root.name, "entries": entries}
@@ -52,12 +60,13 @@ def main():
     mf = Path(a.manifest).resolve() if a.manifest else root / NAME
     if a.action == "create":
         data = build(root, mf)
-        mf.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        with open(mf, "w", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps(data, ensure_ascii=False, indent=1) + "\n")
         print("manifest", mf, "files", len(data["entries"]));
         return 0
     data = json.loads(mf.read_text(encoding="utf-8"))
     listed = {x["path"] for x in data["entries"]}
-    actual = {rel for rel, _ in files_under(root, {mf.relative_to(root).as_posix() if mf.is_relative_to(root) else ""})}
+    actual = {rel for rel, _ in files_under(root, {mf.relative_to(root).as_posix() if is_under(mf, root) else ""})}
     bad = []
     for x in data["entries"]:
         p = root / x["path"]

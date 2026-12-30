@@ -1,5 +1,11 @@
 # Agent 知识库变更记录
 
+## 1.3.14 — 2026-12-30
+
+- 修正并泛化嘉立创 PCB 自研布线规则 `easyeda/rules/pcb-self-layout-routing.md`：OVAL 焊盘必须按真实跑道形（stadium）距离建模，不能按外接矩形 OBB；A* 多格焊盘的候选接入点也必须经过异网 `cell_free` 过滤；同排/同侧多引脚总线按几何逃逸出口顺序调度；对外电源接口放板边、朝外且前端面与板框平行。
+- 新增交通灯录屏重建复盘 `easyeda/experience/traffic-light-rebuild-2026-12-30.md`：记录原理图画布同网仅首条折线传 `net`、T 点自动合并；PCB 同步 `importChanges(force=true)`；3900×3800mil 板框与同范围双面 GND 铺铜；OVAL/源格/SEG6→SEG0 三项布线器修正；最终 270 实际走线、20 过孔、双面铺铜 60/62 填充区、铺铜后 DRC 0。
+- 同步更新项目经验总结、工作日志、README 与 AGENTS 当前状态，并说明录屏重建板 J1 仍为默认朝向、尚未界面人工验收；`shared/scripts/artifact_manifest.py` 兼容 Python 3.8，替换 `Path.is_relative_to`。
+
 ## 1.3.13 — 2026-12-30
 
 - 新增 Proteus 图面与跨阶段规则 `proteus/rules/layout-and-cross-stage-handoff.md`：按原生 PDS 图框中心换算页面坐标；位号/参数/属性与网络标签纳入布局包围盒；长标签沿引脚方向随长度外移，密引脚采用单调阶梯扇出，旋转器件用显式 `label_offsets` 外移文字；只改图面不改拓扑；仅仿真器件在进入主线前删除；与嘉立创原理图/PCB/实物保持同分区、同名网络与端口交接；调试图归档到工程子目录。

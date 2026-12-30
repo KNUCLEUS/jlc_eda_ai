@@ -4,8 +4,8 @@
  "entries": [
   {
    "path": "CHANGELOG.md",
-   "size": 12442,
-   "sha256": "8eee409bf660094909e8806e66345b9875ae171eb4c12a8a997c5e47749e4038"
+   "size": 13509,
+   "sha256": "5a700f533722d44ed87843de5652a4d71c928400cd5d5e345a6cebb0b7e5158b"
   },
   {
    "path": "circuitjs/README.md",
@@ -16,6 +16,11 @@
    "path": "easyeda/AGENT.md",
    "size": 7516,
    "sha256": "b6e4bd383aa50d42846aa4ee4515674c75502fa2c5766699f0200339fe5da189"
+  },
+  {
+   "path": "easyeda/experience/traffic-light-rebuild-2026-12-30.md",
+   "size": 4598,
+   "sha256": "d16cd010d2d1e5c54ba9ac9c28253f9fb70636e46936ae3330db7fa3adbad18c"
   },
   {
    "path": "easyeda/experience/vending-machine-2026-12-25.md",
@@ -39,8 +44,8 @@
   },
   {
    "path": "easyeda/rules/pcb-self-layout-routing.md",
-   "size": 11615,
-   "sha256": "7954c36fd02d379e7eea3a3a403ed8d6ff50a1b180f7083ab22f70889e90755e"
+   "size": 16892,
+   "sha256": "956a7d3c0bcbb676664ebd3046534a993459fdd5dcaffc4d81411b0b1f161a64"
   },
   {
    "path": "multisim/AGENT.md",
@@ -174,8 +179,8 @@
   },
   {
    "path": "README.md",
-   "size": 7429,
-   "sha256": "0d9b8edf2bb85200fe2fddd70536f2442762a7e8487dc0a1f6f67c686dd78208"
+   "size": 7531,
+   "sha256": "50d582b97b66fbfc10f4d48bb32ca28f35369c347af8ad351b65dfde9bf43f30"
   },
   {
    "path": "shared/AGENT.md",
@@ -209,8 +214,8 @@
   },
   {
    "path": "shared/scripts/artifact_manifest.py",
-   "size": 2646,
-   "sha256": "1128c0563557f436a0d3cee2fd44752573a65edda1fc447b871b505442fca2d6"
+   "size": 2813,
+   "sha256": "ec2bb0419525148d6be5051369e3c07bd04cbba55c504516e71eb211d20a3aad"
   },
   {
    "path": "shared/templates/lesson-template.md",
@@ -224,8 +229,8 @@
   },
   {
    "path": "VERSION",
-   "size": 6,
-   "sha256": "df6f210439c957ea6b8d395543ba66d83eecf95f5876cd91df28c0d9773d3384"
+   "size": 7,
+   "sha256": "56b0485099b6c5427d3b68c042fd05b632d5e52e924c5064473389812227164c"
   }
  ]
 }

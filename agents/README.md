@@ -2,7 +2,7 @@
 
 > 本目录是“会做事的规则 + 可复现脚本 + 失败/成功证据”，不是软件说明书摘抄。
 > 通用规则只写一份，放在 `shared/`；各软件只写自己的对象模型和专用写入方式。
-> 当前版本 **1.3.13**：新增 Proteus 图面布局与跨阶段移交规则 `proteus/rules/layout-and-cross-stage-handoff.md`（原生图框布局、文字/标签避让、只改图面不改拓扑、仅仿真件进入主线前删除、与嘉立创原理图/PCB/实物同分区同名交接）；Proteus 单片机/多路复用数码管规则 `proteus/rules/at89c51-traffic-sim.md` 继续有效；共用工程算法与规则沉淀原则 `shared/rules/general-engineering-principles.md` 补充“自动生成结果只是初稿”；嘉立创 EDA CLI 主线已补齐自研布局布线、双面 GND 铺铜、几何与 DRC 验收经验。完整项目复盘见 [`easyeda/experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
+> 当前版本 **1.3.14**：嘉立创 PCB 自研布线规则补充真实跑道形 OVAL 焊盘、A* 源格异网禁布过滤、多引脚总线逃逸顺序调度和电源接口朝外平行板框；Proteus 图面布局与跨阶段移交规则 `proteus/rules/layout-and-cross-stage-handoff.md`、AT89C51 多路复用数码管规则 `proteus/rules/at89c51-traffic-sim.md` 继续有效；共用工程算法与规则沉淀原则 `shared/rules/general-engineering-principles.md` 补充“自动生成结果只是初稿”；嘉立创 EDA CLI 主线已补齐自研布局布线、双面 GND 铺铜、几何与 DRC 验收经验。完整项目复盘见 [`easyeda/experience/traffic-light-rebuild-2026-12-30.md`](easyeda/experience/traffic-light-rebuild-2026-12-30.md)、[`easyeda/experience/vending-machine-2026-12-25.md`](easyeda/experience/vending-machine-2026-12-25.md) 和仓库 `docs/14-项目经验总结.md`。
 
 ## 项目主线：`jlccli` 原理图 → PCB
 
