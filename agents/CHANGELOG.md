@@ -1,5 +1,11 @@
 # Agent 知识库变更记录
 
+## 1.3.13 — 2026-12-30
+
+- 新增 Proteus 图面与跨阶段规则 `proteus/rules/layout-and-cross-stage-handoff.md`：按原生 PDS 图框中心换算页面坐标；位号/参数/属性与网络标签纳入布局包围盒；长标签沿引脚方向随长度外移，密引脚采用单调阶梯扇出，旋转器件用显式 `label_offsets` 外移文字；只改图面不改拓扑；仅仿真器件在进入主线前删除；与嘉立创原理图/PCB/实物保持同分区、同名网络与端口交接；调试图归档到工程子目录。
+- 共用原则 `shared/rules/general-engineering-principles.md` 补充“自动生成结果只是初稿”，把图面可读性和跨阶段一致性纳入交付验收；`easyeda/rules/pcb-self-layout-routing.md` 新增第 9 条“自动布局和仿真阶段都要为跨阶段交付负责”。
+- `proteus/README.md`、`agents/README.md`、`docs/12` 第 7/9/10 节、`docs/13`、`docs/14`、README、AGENTS 同步更新：交通灯 Proteus 工程已按 A3 居中重排，真实 PDS 运行并重采 32 帧覆盖 30 秒四相位；调试图在 `_dbg/debug_images`，工程根目录无散落截图；交通灯控制板max 仍为唯一实物上电案例。
+
 ## 1.3.12 — 2026-12-29
 
 - 新增 Proteus 规则 `proteus/rules/at89c51-traffic-sim.md`：AT89C51 隐藏电源原语与外部 VCC/GND/EA 冲突导致 SPICE singular matrix；RESPACK-8 默认 DIGITAL 不提供模拟上拉，需 `MODTYPE=ANALOG`；7SEG-MPX2-CA 位选关断需 10K 下拉且标注仅仿真不参与 PCB；PDS 加载完成后再运行，以状态栏 `ANIMATING` 和按秒整周期抓帧验收。

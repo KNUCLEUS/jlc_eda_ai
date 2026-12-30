@@ -51,14 +51,14 @@
 - 代码能少注释就少；必要只用单行。公开文档使用相对路径，不放个人绝对路径、token、聊天原文；仓库更新后核验 commit、测试和远端。
 - 测试：`py -3 tests\run_tests.py`、`tests\test_eprj3.py`、`tests\test_explain.py`。上传优先用 `scripts\publish.ps1`（GitHub API），用户明确授权更新后才上传。
 
-## 4. 当前状态（2026-12-29）
+## 4. 当前状态（2026-12-30）
 
 - **数字钟**：讲解网页、Multisim、Proteus、原理图 DRC0、PCB DRC0（99.06×99.06mm，底层 GND 覆铜）、录屏资料已收尾；实物安装孔、丝印、电源/时钟入口、兼容性与上电测试未做，后续不再继续实物验证。
 - **自动售卖机原理图**：已按 v8 二维紧凑化（scale 1.4、compact-gap 60、compact-iters 4、port-gap 100）写回：41 个非 sheet 单元、43 个单网导线组、43 个网络标签、43 网络，bbox 1795×780（v6 为 2455×1249），总长 42,440，431 段，8,488 单位边，249 交叉，0 失败/0 非法接触/0 body/0 pin intrusion；重开后在线单位边 8,488 与 plan 逐网一致，43 个标签 0 重叠（最小器件净空 25.5，异网导线穿越 8），网表 43 网/148 成员 0 diff、0 `$1N`，DRC 0 error / 3 条原 warning。算法为 `compact_columns` 粗压 + `compact_2d` 刚性组两轴交替分离约束，不读取截图硬编码。4 个外部信号只是虚拟端口，无实体 PCB 连接器。
 - **自动售卖机 Multisim**：`重建_07_层关系重建.ms14` 是用户原生打开的辅助仿真样例；完整功能验收与实物另列，不借旧结论替代。
 - **自动售卖机 PCB**：自研模拟退火布局 + 阻容行列对齐 + 八方向 45° A* 在线重布并双面 GND 铺铜：88.90×77.47mm、32 封装、273 线（顶层140/底层133；10mil 227/20mil 46）、35 过孔（SMD 焊盘内 8 个居中偏差0）、顶层108/底层95 填充区，在线 DRC total 0；回读线段方向均 0/45°倍数，2度拐点无 >45° 转弯，三岔分支无 <45° 夹角。尚待用户在嘉立创界面人工验收，不写“已交付”；实物打样/上电不再继续。通用规则见 `agents/easyeda/rules/pcb-self-layout-routing.md`。
 - **交通灯控制板max（唯一实物验证）**：项目最初版嘉立创 CLI / Agent 制作；原理图 38 器件 / 50 网络 / 0 `$1N`，0 error + 1 条 `ATTRMATCHCODE` warning；PCB 38 封装、124.46×58.80mm、513 段走线、38 个过孔、DRC 0；GND 铺铜边框 2 个但当前无填充区，不计已完成铺铜。用户确认上电验证成功，照片见 `demo/traffic-light-max/`，说明见 `docs/16-交通灯控制板max实物案例.md`；只验证这一个，后续不再继续实物验证。
-- **交通灯控制板 Proteus 仿真**：本地 `test/test3` 生成 `交通灯控制板_Proteus仿真.pdsprj`（40 器件：AT89C51 + 两位共阳数码管 ×2 + LED ×6 + 4 键）；AT89C51 不接外部 VCC/GND/EA（隐藏电源冲突会导致 SPICE singular matrix）、RP1 `MODTYPE=ANALOG`、R6~R9 10K 位选下拉仅仿真；真实 PDS 8.17 SP2 加载完成后 `ANIMATING`，31 帧/秒覆盖 30 秒四相位循环，倒计时与 LED 相位正确。生成图布局较拥挤、部分器件在图框右上之外，仅完成功能验证，待用户界面确认；规则见 `agents/proteus/rules/at89c51-traffic-sim.md`、`docs/12-Proteus仿真后端使用手册.md` 第 10 节。
+- **交通灯控制板 Proteus 仿真**：本地 `test/test3` 生成 `交通灯控制板_Proteus仿真.pdsprj`（40 器件：AT89C51 + 两位共阳数码管 ×2 + LED ×6 + 4 键）；AT89C51 不接外部 VCC/GND/EA（隐藏电源冲突会导致 SPICE singular matrix）、RP1 `MODTYPE=ANALOG`、R6~R9 10K 位选下拉仅仿真。布局已按 A3 原生模板居中重排：时钟/复位、U1、RP1/RN1/DS1/DS2、LED 两行、Q1~Q4 与 K1~K4 分区对齐，长标签外移与密引脚单调阶梯扇出完成；真实 PDS 8.17 SP2 加载完成后 `ANIMATING`，重采 32 帧/30 秒四相位复核通过，倒计时与 LED 相位正确。调试图归档 `_dbg/debug_images`、仿真证据在 `_dbg/seq_main_v5`，根目录无散落图片；规则见 `agents/proteus/rules/at89c51-traffic-sim.md`、`agents/proteus/rules/layout-and-cross-stage-handoff.md`、`docs/12-Proteus仿真后端使用手册.md` 第 10 节；待用户界面最终验收。
 - **作品提交**：开源材料、目标验收表、连续提交、3 个测试案例与复现命令已具备；**演示视频仍未交付**（仓库无视频文件、README 无链接），A1/A2 量化统计与 A4 A/B 测试待补；提交前必须补视频链接，视频简介/话题保留 `#嘉立创EDA AI生态热身赛`。
 - 详细状态和复盘见 `docs/14-项目经验总结.md`；旧版长篇规则已留存 `_archive/AGENTS-2026-12-25-legacy.md`。
 

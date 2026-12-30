@@ -28,3 +28,4 @@
 - 对生成工程真实启动 PDS，加载完成后再运行，状态栏持续 `ANIMATING` 且无 VSM/SPICE 报错框。
 - 按秒抓帧覆盖至少一个完整循环：四个相位的倒计时递减、LED 灯色组合和 3 秒黄灯过渡状态都应逐项匹配固件逻辑；本机 AT89C51 + 7SEG-MPX2-CA 两位显示实测循环为 30 秒。
 - 回读 SDF/属性确认：排阻 `MODTYPE=ANALOG`、MCU 没有外部 VCC/GND/EA 端子、仅仿真下拉与 PCB 清单区分明确。
+- 图面布局、跨阶段移交与实测记录见 [`layout-and-cross-stage-handoff.md`](layout-and-cross-stage-handoff.md) 和 `docs/12-Proteus仿真后端使用手册.md` 第 10 节。
